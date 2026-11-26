@@ -3,7 +3,7 @@
 const Notebook = (() => {
   const K = NotebookKnowledge;
   const O = typeof NotebookOfficialNotes==='undefined'?{}:NotebookOfficialNotes;
-  const state = {mode:'notes', selected:'y1-cs50t:4', noteSource:'mine', editing:false, query:'', course:'all', group:'all', system:'all', branch:'all', node:'html', edge:null, graphQuery:'', mapView:'tree',treeSystem:'python',treeBranch:'basics',zoom:1, panX:0, panY:0};
+  const state = {mode:'notes', selected:'y1-cs50t:4', noteSource:'mine', editing:false, query:'', course:'all', group:'all', system:'all', branch:'all', node:'html', edge:null, graphQuery:'', mapView:'grid',treeSystem:'python',treeBranch:'basics',zoom:1, panX:0, panY:0};
   const officialScroll=new Map();
   let accountKey = null, drafts = {}, statuses = {}, timer = null, queue = Promise.resolve(), drag = null, positionsCache = new Map(), pendingGraph = null;
   const html = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -20,7 +20,7 @@ const Notebook = (() => {
     accountKey=key; drafts={}; statuses={};
     officialScroll.clear();
     try { drafts=JSON.parse(localStorage.getItem(key)||'{}'); } catch(_) {}
-    Object.assign(state,{mode:'notes',selected:'y1-cs50t:4',noteSource:'mine',editing:false,query:'',course:'all',node:'html',edge:null,group:'all',system:'all',branch:'all',graphQuery:'',mapView:'tree',treeSystem:'python',treeBranch:'basics'});
+    Object.assign(state,{mode:'notes',selected:'y1-cs50t:4',noteSource:'mine',editing:false,query:'',course:'all',node:'html',edge:null,group:'all',system:'all',branch:'all',graphQuery:'',mapView:'grid',treeSystem:'python',treeBranch:'basics'});
     try {const view=JSON.parse(localStorage.getItem(key+':view')||'{}');if(['notes','map','courses'].includes(view.mode))state.mode=view.mode;if(typeof view.selected==='string')state.selected=view.selected;}catch(_){}
   }
   function persistView(){if(!accountKey)return;try{localStorage.setItem(accountKey+':view',JSON.stringify({mode:state.mode,selected:state.selected}));}catch(_) {}}
@@ -179,7 +179,57 @@ const Notebook = (() => {
     if(!container||!pendingGraph){NotebookGraph3D.dispose();return;}
     if(!NotebookGraph3D.mount(container,pendingGraph))container.innerHTML=graphSVG(pendingGraph.nodes,pendingGraph.edges);
   }
-  function mapViewTabs(){return `<div class="nb-map-view" aria-label="知识网显示方式"><button type="button" data-nb-map-view="tree" aria-pressed="${state.mapView==='tree'}">分类归属</button><button type="button" data-nb-map-view="3d" aria-pressed="${state.mapView==='3d'}">3D 关系网</button></div>`;}
+  const mapViews = {grid:'学习顺序',tree:'分类归属','3d':'3D 关系网'};
+  const gridTracks = [
+    {id:'y1-cs50p',name:'Python',role:'主线',theme:'python'},
+    {id:'y1-cs50sql',name:'SQL',role:'副线',theme:'sql'},
+    {id:'y1-cs50t',name:'计算机基础',role:'CS50T',theme:'tech'},
+  ];
+  const gridStages = [
+    {id:'now',name:'先学',description:'每条线最早还没完成的一讲'},
+    {id:'next',name:'接着学',description:'各自的下一讲'},
+    {id:'later',name:'以后再学',description:'剩下的课，按讲次排好'},
+  ];
+  function mapViewTabs(){return `<div class="nb-map-view" aria-label="知识网显示方式">${Object.entries(mapViews).map(([id,label])=>`<button type="button" data-nb-map-view="${id}" aria-pressed="${state.mapView===id}">${label}</button>`).join('')}</div>`;}
+  function gridLesson(lesson,stage) {
+    const {key,title,week,seen,done}=lesson;
+    const parts=title.split(' · ');
+    const topic=parts.length>1?parts.slice(1).join(' · '):title;
+    const status=done?'已完成':seen?'已看 · 待做作业':'待看';
+    const concepts=seen?conceptsFor(lesson):[];
+    return `<details class="nb-grid-card" data-stage="${stage}">
+      <summary><span class="nb-grid-meta"><span>${parts.length>1?html(parts[0]):''}</span><span>${status}</span></span>
+      <strong>${html(topic)}</strong>${stage==='now'&&week.goal?`<span class="nb-grid-goal">${html(week.goal)}</span>`:''}</summary>
+      <div class="nb-grid-card-body">
+      ${stage!=='now'&&week.goal?`<p>${html(week.goal)}</p>`:''}
+      ${week.learn?.length?`<ul aria-label="课程提纲">${week.learn.map(t=>`<li>${html(t)}</li>`).join('')}</ul>`:''}
+      ${concepts.length?`<div class="nb-chips" aria-label="知识点分类">${concepts.map(n=>`<button class="nb-chip" type="button" data-nb-concept="${html(n.id)}">${html(n.title)} ↗</button>`).join('')}</div>`:''}
+      <div class="nb-grid-actions"><button class="nb-plain" type="button" data-nb-note="${html(key)}">${seen?'我的笔记':'打开本讲'} ↗</button>
+      ${seen&&O[key]?`<button class="nb-plain" type="button" data-nb-official="${html(key)}">官方笔记 ↗</button>`:''}</div></div></details>`;
+  }
+  function gridHTML() {
+    const tracks=gridTracks.filter(track=>mem.courses[track.id]&&SYLLABI[track.id]).map(track=>{
+      const done=sylDone(track.id);
+      const lessons=SYLLABI[track.id].weeks.map((week,index)=>({
+        course:track.id,index,week,title:week.t,key:`${track.id}:${index}`,
+        seen:watched({course:track.id,index}),done:!!done[index],
+      }));
+      const [current,next,...later]=lessons.filter(lesson=>!lesson.done);
+      return {...track,now:current?[current]:[],next:next?[next]:[],later,done:lessons.filter(lesson=>lesson.done),total:lessons.length};
+    });
+    const completed=tracks.filter(track=>track.done.length);
+    const inProgress=tracks.filter(track=>track.now.length);
+    return `${mapViewTabs()}<section class="nb-grid" aria-label="学习顺序">
+      <header class="nb-grid-header"><h3>接下来学什么</h3><p>优先推进 Python，SQL 并行。每条线按你勾选的作业进度往前排。</p></header>
+      ${inProgress.length?`<div class="nb-grid-stages" style="--grid-rows:${inProgress.length+1}">${gridStages.map(({id,name,description},index)=>`<section class="nb-grid-stage" data-stage="${id}" aria-labelledby="nb-grid-stage-${id}">
+        <header><span class="nb-grid-number" aria-hidden="true">0${index+1}</span><div><h4 id="nb-grid-stage-${id}">${name}</h4><p>${description}</p></div></header>
+        ${inProgress.map(track=>`<section class="nb-grid-track" data-track="${track.theme}"><h5>${track.name} <span>${track.role}</span></h5>
+          ${track[id].map(lesson=>gridLesson(lesson,id)).join('')||'<p class="nb-grid-blank">这栏没有待学内容</p>'}</section>`).join('')}
+      </section>`).join('')}</div>`:`<p class="nb-grid-blank">${tracks.length?'路线里的课都已标记完成。':'添加课程后，这里会显示学习顺序。'}</p>`}
+      ${completed.length?`<details class="nb-grid-review"><summary><strong>已完成 · 随时复习</strong><span>${completed.reduce((total,track)=>total+track.done.length,0)} 讲</span></summary>
+        <div class="nb-grid-done">${completed.map(track=>`<section class="nb-grid-track" data-track="${track.theme}"><h5>${track.name} <span>${track.done.length} / ${track.total} 讲</span></h5>${track.done.map(lesson=>gridLesson(lesson,'done')).join('')}</section>`).join('')}</div></details>`:''}
+    </section>`;
+  }
   function treeDetail(node,all){
     if(!node)return '<p>选择一个知识点，查看它的说明。</p>';
     const taxonomy=node.taxonomy,system=K.systems[taxonomy.system],relations=activeEdges(all).filter(e=>e.from===node.id||e.to===node.id);
@@ -205,6 +255,7 @@ const Notebook = (() => {
     return `${mapViewTabs()}<div class="nb-map-intro"><p>从左往右看：体系 → 分类 → 知识点。</p><div class="nb-map-controls"><input type="search" id="nb-graph-search" placeholder="搜索知识点，例如 pytest" value="${html(state.graphQuery)}" aria-label="搜索知识点"></div></div>${query?`<section class="nb-tree-results" aria-label="知识点搜索结果"><h3>搜索结果 · ${results.length}</h3>${results.map(n=>`<button type="button" data-nb-tree-node="${n.id}"><strong>${html(n.title)}</strong><span>${html(K.systems[n.taxonomy.system].label)} → ${html(K.systems[n.taxonomy.system].branches[n.taxonomy.branch])} → ${html(n.title)}</span></button>`).join('')||'<p>没有匹配的知识点，换个词试试。</p>'}</section>`:''}<div class="nb-tree-path" aria-label="当前知识点的分类路径"><span>${html(system.label)}</span><b>→</b><span>${html(branchTitle)}</span><b>→</b><strong>${html(node?.title||'')}</strong></div><div class="nb-tree-layout"><div class="nb-tree-columns" aria-label="知识分类三栏">${columns}</div><aside class="nb-map-detail" aria-label="知识点说明">${treeDetail(node,all)}</aside></div>`;
   }
   function mapHTML() {
+    if(state.mapView==='grid')return gridHTML();
     if(state.mapView==='tree')return treeHTML();
     const {nodes,edges}=graphData(); if(state.node&&!nodes.some(n=>n.id===state.node)){state.node=null;state.edge=null;}
     const notReviewed=records().filter(r=>r.seen&&!K.nodes.some(n=>n.refs.some(f=>f.course===r.course&&f.index===r.index)));
@@ -259,7 +310,7 @@ const Notebook = (() => {
     const target=e.target.closest('[data-nb-mode],[data-nb-note],[data-nb-edit],[data-nb-save],[data-nb-new],[data-nb-node],[data-nb-edge],[data-nb-concept],[data-nb-zoom],[data-nb-copy],[data-nb-duplicate],[data-nb-system],[data-nb-tax-node],[data-nb-source],[data-nb-official],[data-nb-map-view],[data-nb-tree-system],[data-nb-tree-branch],[data-nb-tree-node]');
     if(!target)return false;
     const d=target.dataset;
-    if(d.nbMapView){state.mapView=d.nbMapView==='3d'?'3d':'tree';state.edge=null;state.graphQuery='';render();return true;}
+    if(d.nbMapView&&Object.hasOwn(mapViews,d.nbMapView)){state.mapView=d.nbMapView;state.edge=null;state.graphQuery='';render();return true;}
     if(d.nbTreeSystem){state.treeSystem=d.nbTreeSystem;state.treeBranch='';state.graphQuery='';state.edge=null;render();return true;}
     if(d.nbTreeBranch){state.treeBranch=d.nbTreeBranch;state.graphQuery='';state.edge=null;render();return true;}
     if(d.nbTreeNode){const n=activeNodes().find(n=>n.id===d.nbTreeNode);if(n){state.node=n.id;state.treeSystem=n.taxonomy.system;state.treeBranch=n.taxonomy.branch;state.graphQuery='';state.edge=null;}render();return true;}
@@ -272,7 +323,7 @@ const Notebook = (() => {
     if(d.nbEdit){if(d.nbEdit==='read')save();state.noteSource='mine';state.editing=d.nbEdit==='write';render();if(state.editing)focusEditor();return true;}
     if('nbSave'in d){save();return true;}
     if('nbNew'in d){save();const id=uid(),key=`note:${id}`;mem.notes[id]={subject:'computer',text:'',createdAt:now()};lsSave();state.selected=key;state.editing=true;state.mode='notes';render();focusEditor();return true;}
-    if(d.nbNode||d.nbConcept){state.node=d.nbNode||d.nbConcept;state.edge=null;const n=activeNodes().find(n=>n.id===state.node);if(n){state.treeSystem=n.taxonomy.system;state.treeBranch=n.taxonomy.branch;}if(d.nbConcept){save();state.mode='map';state.group='all';state.system='all';state.branch='all';state.graphQuery='';persistView();}render();return true;}
+    if(d.nbNode||d.nbConcept){state.node=d.nbNode||d.nbConcept;state.edge=null;const n=activeNodes().find(n=>n.id===state.node);if(n){state.treeSystem=n.taxonomy.system;state.treeBranch=n.taxonomy.branch;}if(d.nbConcept){save();state.mode='map';if(state.mapView==='grid')state.mapView='tree';state.group='all';state.system='all';state.branch='all';state.graphQuery='';persistView();}render();return true;}
     if(d.nbEdge){state.edge=d.nbEdge;render();return true;}
     if(d.nbZoom){if(typeof NotebookGraph3D!=='undefined'&&NotebookGraph3D.action(d.nbZoom))return true;if(d.nbZoom==='auto')return true;if(d.nbZoom==='reset'){state.zoom=1;state.panX=0;state.panY=0;}else state.zoom=Math.max(.5,Math.min(2.8,state.zoom*(d.nbZoom==='in'?1.2:1/1.2)));updateTransform();return true;}
     if('nbCopy'in d){copyText(textFor(current()),'草稿已复制');return true;}
