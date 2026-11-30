@@ -1,0 +1,108 @@
+.mhr,.mhr *{box-sizing:border-box}
+.mhr{
+  --mhr-ink:#252b36;--mhr-muted:#586372;--mhr-blue:#315579;
+  --mhr-paper:#faf8f3;--mhr-rule:#e4ded2;--mhr-gold:#e6c395;
+  max-width:1180px;margin:0 auto 24px;
+  border:1px solid var(--mhr-rule);border-radius:16px;
+  background:var(--mhr-paper);color:var(--mhr-ink);
+  font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif
+}
+.mhr button,.mhr select{font:inherit;color:inherit;letter-spacing:normal}
+.mhr button,.mhr select,.mhr summary,.mhr-check{cursor:pointer}
+.mhr :is(button,a,select,summary,input):focus-visible{outline:2px solid #3d719c;outline-offset:3px}
+.mhr a{color:var(--mhr-blue);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.mhr p{margin:0}
+.mhr-header{padding:25px clamp(14px,4vw,36px);border-radius:15px 15px 0 0;background:#26334b;color:#fff9ee;border-bottom:3px solid #b58c62}
+.mhr-header .mhr-course{color:var(--mhr-gold);font-size:12px;font-weight:650}
+.mhr-header h1{margin:4px 0 6px;color:inherit;font-size:clamp(24px,4.2vw,36px);line-height:1.2;letter-spacing:normal}
+.mhr-header h1 span{margin-left:7px;color:#edcfaa;font:italic .58em Georgia,serif;white-space:nowrap}
+.mhr-header p:last-child{color:#e0e6ee;font-size:13px}
+.mhr-body{padding:16px clamp(12px,3vw,31px) 26px}
+.mhr-toolbar,.mhr-card-head,.mhr-listen-intro,.mhr-pagination{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px
+}
+.mhr-toolbar{margin-bottom:15px}
+.mhr-modes{display:flex;gap:3px;padding:3px;border:1px solid var(--mhr-rule);border-radius:9px;background:#eeeae1}
+.mhr-modes button,.mhr-pagination button,.mhr select{
+  border:1px solid var(--mhr-rule);border-radius:6px;background:white;padding:5px 10px
+}
+.mhr-modes button{border-color:transparent;background:transparent}
+.mhr-modes button[aria-pressed=true]{border-color:#d9d3c8;background:white;color:#284c70;font-weight:700}
+.mhr-progress{color:var(--mhr-muted);font-size:12px;font-variant-numeric:tabular-nums}
+.mhr-oral{display:grid;grid-template-columns:minmax(174px,.29fr) minmax(0,1fr);align-items:start;gap:17px}
+.mhr-oral nav{display:grid;gap:2px}
+.mhr-desktop-nav{
+  position:sticky;top:8px;max-height:calc(100dvh - 65px);overflow:auto;
+  padding:5px;border:1px solid var(--mhr-rule);border-radius:9px;background:#f2eee6
+}
+.mhr-mobile-nav{display:none}
+.mhr-oral nav button{
+  display:grid;grid-template-columns:23px minmax(0,1fr) 12px;gap:4px;
+  align-items:start;text-align:left;border:1px solid transparent;border-radius:6px;
+  background:transparent;padding:6px 5px;line-height:1.35
+}
+.mhr-oral nav button:hover{background:#faf8f3}
+.mhr-oral nav button[aria-current=true]{border-color:#bdcbd8;background:#fff;color:#254762;font-weight:700}
+.mhr small{display:block;color:var(--mhr-muted);font-size:11px;overflow-wrap:anywhere}
+.mhr-number{color:#855d38;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mhr [data-mhr-topic-status]{color:#28583f;font-weight:750}
+.mhr-answer,.mhr-group{border:1px solid var(--mhr-rule);border-radius:9px;background:white}
+.mhr-answer{padding:clamp(14px,2.8vw,27px);min-width:0}
+.mhr-card-head{align-items:flex-start}
+.mhr-overline{color:#855d38;font-size:12px;font-weight:700}
+.mhr-answer h2{color:var(--mhr-ink);letter-spacing:normal;margin:2px 0 0;font-size:clamp(20px,3vw,28px);line-height:1.25;scroll-margin-top:20px}
+.mhr-ru-title{color:var(--mhr-muted)}
+.mhr-check{
+  flex-shrink:0;display:inline-flex;align-items:center;gap:5px;
+  padding:3px 7px;border-radius:5px;background:#f1f5ef;
+  color:#335341;font-size:12px;white-space:nowrap
+}
+.mhr-check input{width:15px;height:15px;margin:0;accent-color:#3b6b52}
+.mhr-cues{margin:17px 0;padding:11px 12px;background:#f5efe4;border-radius:6px;color:#4b3c2e}
+.mhr-cues h3{margin:0 0 4px;color:inherit;font-size:13px;letter-spacing:normal}
+.mhr-cues ol,.mhr-numbering ul{margin:0;padding-left:1.45em}
+.mhr-cues li+li,.mhr-numbering li+li{margin-top:3px}
+.mhr-answer-text summary,.mhr-sources summary,.mhr-numbering summary,.mhr-mobile-nav summary{color:#2d4c6c;font-weight:700}
+.mhr-answer-text p{margin:8px 0 0;font:17px/1.62 Georgia,"Times New Roman",serif;max-width:72ch}
+.mhr-sources{margin-top:15px;font-size:12px}
+.mhr-sources div,.mhr-links{display:flex;flex-wrap:wrap;gap:5px 14px;padding-top:6px}
+.mhr-pagination{margin-top:17px;border-top:1px solid var(--mhr-rule);padding-top:12px}
+.mhr-listen-intro{margin-bottom:10px}
+.mhr-listen-intro label{display:flex;align-items:center;gap:7px;font-weight:650}
+.mhr-listen-intro p,.mhr-numbering{color:var(--mhr-muted);font-size:12px}
+.mhr-numbering{margin-bottom:12px}
+.mhr-numbering ul{padding-top:5px}
+.mhr-group+.mhr-group{margin-top:7px}
+.mhr-group>summary{
+  padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;
+  gap:5px 13px;align-items:center;list-style:none
+}
+.mhr-group>summary::-webkit-details-marker{display:none}
+.mhr-group>summary>span:first-child{padding-left:18px;position:relative}
+.mhr-group>summary>span:first-child::before{content:'▸';position:absolute;left:0;color:var(--mhr-blue)}
+.mhr-group[open]>summary>span:first-child::before{content:'▾'}
+.mhr-group-count{font-size:11px;color:var(--mhr-muted);text-align:right}
+.mhr-group-body{padding:0 12px 10px;border-top:1px solid var(--mhr-rule)}
+.mhr-links{padding:8px 0;font-size:12px}
+.mhr-group-body ol{list-style:none;padding:0;margin:0}
+.mhr-track{padding:9px 0;border-top:1px solid var(--mhr-rule)}
+.mhr-track-head{display:grid;grid-template-columns:fit-content(102px) minmax(0,1fr) auto;align-items:start;gap:7px}
+.mhr-track-head .mhr-number{min-width:28px}
+.mhr-track-head strong{overflow-wrap:anywhere}
+.mhr-track-actions{display:flex;flex-wrap:wrap;gap:3px 12px;padding:4px 0 0 35px;font-size:12px}
+.mhr-clue{color:#414c58}
+.mhr-clue[open]{flex-basis:100%}
+.mhr-clue summary{color:var(--mhr-blue)}
+.mhr-clue p{margin-top:3px}
+.ves-review-link{display:inline-block;margin-top:5px;color:#315579;text-decoration:underline;text-underline-offset:3px;font-size:12px}
+@media(max-width:800px){
+  .mhr-oral{display:block}
+  .mhr-oral .mhr-desktop-nav{display:none}
+  .mhr-mobile-nav{display:block;margin-bottom:9px;padding:7px 9px;border:1px solid var(--mhr-rule);border-radius:6px}
+  .mhr-mobile-nav nav{margin-top:5px;max-height:35vh;overflow:auto}
+}
+@media(max-width:430px){
+  .mhr-header h1 span{margin-left:2px}
+  .mhr-track-head{grid-template-columns:fit-content(75px) minmax(0,1fr)}
+  .mhr-track-head .mhr-check{grid-column:2;justify-self:start}
+}

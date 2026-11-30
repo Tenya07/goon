@@ -2,6 +2,7 @@
 <title>五年学习本</title>
 <link rel="stylesheet" href="notebook.css?v=20261130-flow-chart">
 <link rel="stylesheet" href="exam-schedule.css?v=20261130-winter-exams">
+<link rel="stylesheet" href="music-history.css?v=20261130-music-history">
 <link rel="stylesheet" href="study-roadmap.css?v=20261119">
 <link rel="stylesheet" href="study-circle.css?v=20261111-profile">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
@@ -629,7 +630,9 @@ body.locked .shell{visibility:hidden}
 <script src="official-notes.js?v=20261112-tests"></script>
 <script src="graph-flow.js?v=20261130-flow-chart"></script>
 <script src="notebook.js?v=20261130-flow-chart"></script>
-<script src="exam-schedule.js?v=20261130-winter-exams"></script>
+<script src="exam-schedule.js?v=20261130-music-history"></script>
+<script src="music-history-data.js?v=20261130-music-history"></script>
+<script src="music-history.js?v=20261130-music-history"></script>
 <script src="circle-content.js?v=20261118-sql"></script>
 <script src="study-circle.js?v=20261118-sql"></script>
 <script src="opera-library.js?v=20261112"></script>
@@ -638,6 +641,7 @@ body.locked .shell{visibility:hidden}
 const SUBJECTS = [
  {id:'tt', k:'表', name:'课表', desc:'гнесинка · 点格子就能改'},
  {id:'exams', k:'考', name:'考试课表', desc:'大二美声 · 冬季考试'},
+ {id:'music-history', k:'乐', name:'音乐史', desc:'俄语口试 · 音乐听辨'},
  {id:'home', k:'首', name:'总览', desc:'规矩、优先级、五年怎么摊'},
  {id:'circle', k:'圈', name:'学习圈', desc:'按兴趣读一点，留下自己的小发现'},
  {id:'school', k:'校', name:'学校：歌 · 史 · 乐理', desc:'按课表，老师要的优先', plan:[
@@ -1839,7 +1843,7 @@ async function ttSave(t){
 
 // ---------- 渲染 ----------
 const initialView=new URLSearchParams(location.search).get('view');
-let cur=['circle','exams'].includes(initialView)?initialView:'tt', openOp=null, draft={}, editing=null, openLessons={}, openWk=null, openHw=null; // editing = {r,c}
+let cur=['circle','exams','music-history'].includes(initialView)?initialView:'tt', openOp=null, draft={}, editing=null, openLessons={}, openWk=null, openHw=null; // editing = {r,c}
 let askApi=undefined, askState={}, askCtl=null; // askApi: undefined=还在问、null=用不了
 const ASK_ERR={
   not_granted:'你还没让这个页面用 Claude，所以这里暂时问不了。',
@@ -1881,7 +1885,7 @@ function render(){
   const main=document.getElementById('main');
   main.classList.toggle('notebook-main',cur==='computer');
   main.classList.toggle('circle-main',cur==='circle');
-  main.innerHTML= cur==='home'?renderHome():cur==='tt'?renderTT():cur==='exams'?VocalExamSchedule.render():renderSubject(SUBJECTS.find(s=>s.id===cur));
+  main.innerHTML= cur==='home'?renderHome():cur==='tt'?renderTT():cur==='exams'?VocalExamSchedule.render():cur==='music-history'?MusicHistory.render(sess?.email):renderSubject(SUBJECTS.find(s=>s.id===cur));
   restoreDraft();
   growAll();
   Notebook.afterRender();

@@ -47,7 +47,9 @@ const VocalExamSchedule = (() => {
       `<div class="ves-venue"><strong>${place}</strong>${staff ? `<span lang="ru">${staff}</span>` : ''}</div>`).join('');
     return `<li class="ves-session" data-exam-subject="${subject}">
       <time class="ves-clock" datetime="${date}T${time}:00+03:00">${time}</time>
-      <div class="ves-subject"><strong>${name}</strong><span lang="ru">${russian}</span></div>
+      <div class="ves-subject"><strong>${name}</strong><span lang="ru">${russian}</span>
+        ${subject === 'music' ? '<a class="ves-review-link" href="?view=music-history" data-go="music-history">打开音乐史复习</a>' : ''}
+      </div>
       <div class="ves-locations">${locations}</div>
       <div class="ves-types"><span class="ves-type ${exam ? 'ves-exam' : ''}">${exam ? '考试' : '考查'}</span>${grouped ? '<span class="ves-group">按组</span>' : ''}</div>
     </li>`;
