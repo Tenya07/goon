@@ -7,6 +7,7 @@ const Notebook = (() => {
   const officialScroll=new Map();
   let accountKey = null, drafts = {}, statuses = {}, timer = null, queue = Promise.resolve();
   let flowScroll = null;
+  let noteListScroll = null, focusedListNote = null;
   const html = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const normalize = s => String(s||'').toLocaleLowerCase();
   const watched = r => !!(mem.courses[r.course] && (sylWatch(r.course)[r.index] || sylDone(r.course)[r.index]));
@@ -20,6 +21,7 @@ const Notebook = (() => {
     if(accountKey===key) return;
     accountKey=key; drafts={}; statuses={};
     officialScroll.clear();
+    noteListScroll=null; focusedListNote=null;
     try { drafts=JSON.parse(localStorage.getItem(key)||'{}'); } catch(_) {}
     Object.assign(state,{mode:'notes',selected:'y1-cs50t:4',noteSource:'mine',editing:false,query:'',course:'all',node:'html',edge:null,group:'all',system:'all',branch:'all',graphQuery:'',mapView:'grid',flowScope:'near',treeSystem:'python',treeBranch:'basics'});
     try {const view=JSON.parse(localStorage.getItem(key+':view')||'{}');if(['notes','map','courses'].includes(view.mode))state.mode=view.mode;if(typeof view.selected==='string')state.selected=view.selected;}catch(_){}
@@ -90,11 +92,45 @@ const Notebook = (() => {
     if(status==='saved')return '已同步到云端';
     return '原有笔记';
   }
+  function coursePriority(id, lessons) {
+    if(id==='loose') return 4;
+    const status=mem.courses[id]?.status, done=sylDone(id);
+    if(status==='done'||lessons.every(lesson=>done[lesson.index])) return 2;
+    if(status==='doing') return 0;
+    return lessons.some(lesson=>lesson.seen||lesson.text.trim())?1:3;
+  }
   function listHTML() {
-    const all=records(), q=normalize(state.query);
-    const found=all.filter(r=>(state.course==='all'||r.course===state.course)&&(!q||normalize(r.title+' '+r.courseName+' '+textFor(r)).includes(q)));
-    const groups=[...new Set(found.map(r=>r.course))];
-    return `<aside class="nb-list" aria-label="笔记目录"><label class="nb-list-heading" for="nb-search">找一篇笔记</label><input id="nb-search" type="search" placeholder="搜索笔记和课程…" value="${html(state.query)}"><select id="nb-course" class="nb-filter" aria-label="筛选笔记课程"><option value="all">全部课程</option>${[...new Set(all.map(r=>r.course))].map(id=>`<option value="${html(id)}" ${id===state.course?'selected':''}>${html(id==='loose'?'独立笔记':SYLLABI[id]?.name||id)}</option>`).join('')}</select>${groups.map(group=>`<div class="nb-list-heading">${html(group==='loose'?'独立笔记':SYLLABI[group].name.split(' · ')[0])}</div>${found.filter(r=>r.course===group).map(r=>`<button class="nb-note-link ${r.key===state.selected?'on':''}" type="button" data-nb-note="${html(r.key)}" aria-current="${r.key===state.selected?'page':'false'}"><strong>${html(r.title)}</strong><span>${textFor(r).trim()?'<i class="nb-dot"></i>有笔记':'待记笔记'}${r.index!==null?' · '+(r.seen?'讲座已看':'讲座未标记'):''}${drafts[r.key]?' · 草稿':''}</span></button>`).join('')}`).join('')}${found.length?'':'<div class="nb-no-results">没有匹配的笔记。试试另一关键词。</div>'}<button type="button" class="nb-new" data-nb-new>＋ 新建独立笔记</button></aside>`;
+    const courses=new Map();
+    for(const lesson of records()){
+      if(!courses.has(lesson.course)) courses.set(lesson.course,[]);
+      courses.get(lesson.course).push(lesson);
+    }
+    const groups=[...courses].sort(([a, aLessons], [b, bLessons])=>coursePriority(a,aLessons)-coursePriority(b,bLessons));
+    const query=normalize(state.query);
+    const options=groups.map(([id, lessons])=>`
+      <option value="${html(id)}" ${id===state.course?'selected':''}>${html(lessons[0].courseName)}</option>`).join('');
+    const sections=groups.map(([id, lessons])=>{
+      if(state.course!=='all'&&state.course!==id) return '';
+      const matches=lessons.filter(lesson=>!query||normalize(lesson.title+' '+lesson.courseName+' '+textFor(lesson)).includes(query));
+      if(!matches.length) return '';
+      const title=lessons[0].courseName.split(' · ')[0];
+      return `<div class="nb-list-heading">${html(title)}</div>${matches.map(r=>{
+        const selected=r.key===state.selected;
+        const text=textFor(r).trim()?'<i class="nb-dot"></i>有笔记':'待记笔记';
+        const progress=r.index!==null?' · '+(r.seen?'讲座已看':'讲座未标记'):'';
+        return `<button class="nb-note-link ${selected?'on':''}" type="button" data-nb-note="${html(r.key)}" aria-current="${selected?'page':'false'}">
+          <strong>${html(r.title)}</strong><span>${text}${progress}${drafts[r.key]?' · 草稿':''}</span>
+        </button>`;
+      }).join('')}`;
+    }).join('');
+    const viewKey=html(JSON.stringify([state.course,state.query]));
+    return `<aside id="nb-note-list" class="nb-list" data-view-key="${viewKey}" aria-label="笔记目录">
+      <label class="nb-list-heading" for="nb-search">找一篇笔记</label>
+      <input id="nb-search" type="search" placeholder="搜索笔记和课程…" value="${html(state.query)}">
+      <select id="nb-course" class="nb-filter" aria-label="筛选笔记课程"><option value="all">全部课程</option>${options}</select>
+      ${sections||'<div class="nb-no-results">没有匹配的笔记。试试另一关键词。</div>'}
+      <button type="button" class="nb-new" data-nb-new>＋ 新建独立笔记</button>
+    </aside>`;
   }
   function conceptsFor(r) {
     return activeNodes().filter(n=>n.refs.some(f=>f.course===r.course&&f.index===r.index));
@@ -170,6 +206,11 @@ const Notebook = (() => {
     return `<section class="nb-taxonomy" aria-label="知识体系目录"><div class="nb-tax-heading"><span class="nb-detail-label">知识体系</span><span>按课程语境组织 · 分类归属与知识关系分开呈现</span></div><div class="nb-system-tabs"><button type="button" data-nb-system="all" aria-pressed="${state.system==='all'}">全部体系 <small>${all.length}</small></button>${Object.entries(K.systems).map(([id,s])=>{const count=all.filter(n=>n.taxonomy.system===id).length;return count?`<button type="button" data-nb-system="${id}" style="--system-color:${s.color}" aria-pressed="${state.system===id}">${html(s.label)} <small>${count}</small></button>`:'';}).join('')}</div>${system?`<div class="nb-branch-tabs"><button type="button" data-nb-system="${state.system}" data-nb-branch="all" aria-pressed="${state.branch==='all'}">全部分类</button>${Object.entries(system.branches).map(([id,label])=>{const count=all.filter(n=>n.taxonomy.system===state.system&&n.taxonomy.branch===id).length;return count?`<button type="button" data-nb-system="${state.system}" data-nb-branch="${id}" aria-pressed="${state.branch===id}">${html(label)} <small>${count}</small></button>`:'';}).join('')}</div><div class="nb-tax-members" aria-label="当前分类的已学知识点">${family.map(n=>`<button type="button" data-nb-tax-node="${n.id}" aria-pressed="${state.node===n.id}"><span>${html(n.title)}</span><small>${html(n.taxonomy.kind)}</small></button>`).join('')}</div><p class="nb-tax-help">关系图会保留与当前分类直接相连的知识点。</p>`:`<p class="nb-tax-help">点一个体系，再逐层查看分类和具体知识点。${selected?`当前：${html(K.systems[selected.taxonomy.system].label)} › ${html(K.systems[selected.taxonomy.system].branches[selected.taxonomy.branch])} › ${html(selected.title)}`:''}</p>`}</section>`;
   }
   function afterRender() {
+    const list=document.getElementById('nb-note-list');
+    if(list&&noteListScroll?.key===list.dataset.viewKey){
+      list.scrollTop=noteListScroll.top;
+      if(focusedListNote) list.querySelector(`[data-nb-note="${CSS.escape(focusedListNote)}"]`)?.focus({preventScroll:true});
+    }
     const reader=document.getElementById('nb-official-frame');
     if(reader){const restore=()=>{const point=officialScroll.get(reader.dataset.noteKey);if(point)try{reader.contentWindow.scrollTo(point.x,point.y);}catch(_){} };reader.addEventListener('load',restore,{once:true});}
     const flow=document.getElementById('nb-flow-scroll');
@@ -375,6 +416,14 @@ const Notebook = (() => {
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
   window.addEventListener('pagehide',persistDrafts);
-  function beforeRender(){const flow=document.getElementById('nb-flow-scroll');if(flow)flowScroll={key:flow.dataset.viewKey,left:flow.scrollLeft,top:flow.scrollTop};const reader=document.getElementById('nb-official-frame');if(reader)try{if(reader.contentDocument?.readyState==='complete'&&reader.contentDocument.querySelector('main'))officialScroll.set(reader.dataset.noteKey,{x:reader.contentWindow.scrollX,y:reader.contentWindow.scrollY});}catch(_){} }
+  function beforeRender(){
+    const list=document.getElementById('nb-note-list'), active=document.activeElement;
+    if(list) noteListScroll={key:list.dataset.viewKey,top:list.scrollTop};
+    focusedListNote=list?.contains(active)?active.dataset.nbNote:null;
+    const flow=document.getElementById('nb-flow-scroll');
+    if(flow)flowScroll={key:flow.dataset.viewKey,left:flow.scrollLeft,top:flow.scrollTop};
+    const reader=document.getElementById('nb-official-frame');
+    if(reader)try{if(reader.contentDocument?.readyState==='complete'&&reader.contentDocument.querySelector('main'))officialScroll.set(reader.dataset.noteKey,{x:reader.contentWindow.scrollX,y:reader.contentWindow.scrollY});}catch(_){}
+  }
   return {get mode(){loadDrafts();return state.mode;},render:renderWorkspace,tabs,handleClick,save,select,activeNodes,activeEdges,graphData,beforeRender,afterRender};
 })();
