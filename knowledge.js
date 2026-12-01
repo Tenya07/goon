@@ -87,6 +87,23 @@ const NotebookKnowledge = (() => {
   n('init-py','__init__.py 与测试目录','python',P,5,'课堂在测试目录加入空 __init__.py，把它作为常规 Python 包组织。它影响导入方式，不负责安装 pytest。',['__init__.py','测试目录'],'#organizing-tests-into-folders');
   nodes.find(x=>x.id==='init-py').refs.push({...ref(P,5),label:'pytest 官方文档 · 测试导入与包布局',url:'https://docs.pytest.org/en/stable/explanation/pythonpath.html'});
   for (const id of ['function','return','module','library','package','exception']) nodes.find(x=>x.id===id).refs.push(ref(P,5,id==='return'?'#testing-strings':id==='package'?'#organizing-tests-into-folders':'#unit-tests'));
+  n('file-io','文件读写 File I/O','python',P,6,'程序可以从文件取数据，也可以把结果写进文件。写入并关闭文件后，下次运行还能重新读取，程序结束时变量里的值则不会自动保留。',['文件输入输出','读写文件'],'#file-io');
+  n('file-open','open() 打开文件','python',P,6,'把路径和模式传给 open()，得到一个文件对象。后续的读取、写入和关闭操作都通过这个对象来做。',['open(','文件对象','文件路径'],'#open');
+  n('file-modes','文件模式 r / w / a','python',P,6,'r 是默认的读取模式。w 打开时便清空已有文件，适合重新写入。a 把写入追加到末尾。w 和 a 都可以在路径允许时创建新文件。',['读模式','覆盖','写模式','追加模式'],'#open');
+  n('file-with','with 管理文件','python',P,6,'用 with open(...) as file 打开文件。离开缩进块时，文件自动关闭，块内抛出异常时也会关闭。',['with open','文件自动关闭','上下文管理'],'#with');
+  n('file-read','逐行读取与 readlines()','python',P,6,'for line in file 每次取一行，适合逐行处理。readlines() 一次返回剩余各行组成的列表。每行通常保留原来的换行符，最后一行可能没有。',['for line in','readlines','读取文件'],'#with');
+  n('file-write','write() 写入文本','python',P,6,'write() 按给定字符串写入。要让每条记录各占一行，就在字符串末尾加上换行符 \\n。打开模式决定从头重写还是往末尾追加。',['file.write','写入文件','换行符','\\n'],'#with');
+  n('text-rstrip','rstrip() 清理行尾','python',P,6,'默认移除末尾的空格、制表符和换行等空白，并返回新字符串。strip() 会同时清理两端。若只想去掉末尾的换行符，可以指定 rstrip("\\n")。',['rstrip','strip','尾部空白'],'#with');
+  n('text-split','split() 拆分字符串','python',P,6,'按指定分隔符把字符串变成列表。例如 split(",") 会在每个逗号处拆开。CSV 字段可能用引号包住包含逗号的内容，这时应由 CSV 读取器解析。',['split','分隔符'],'#csv');
+  n('list-append','append() 收集列表项','python',P,6,'append() 把一个对象放到列表末尾，修改原列表。逐行读取时可累积文本或字典，处理图像时也可按顺序累积帧。',['append','累积','收集'],'#with');
+  n('sorted-key','sorted() 与 key 排序','python',P,6,'sorted() 读取可迭代对象，返回一个新的有序列表。key 接收一个函数，这个函数从每一项取出用于比较的值，例如从每条字典记录取出姓名。',['sorted','key=','排序键'],'#csv');
+  n('lambda','lambda 匿名函数','python',P,6,'把一个表达式写成可调用的函数。用作 sorted() 的 key 时，可以直接写 lambda row: row["name"]，为每条记录取出姓名。先用 def 定义函数再传入也可以。',['lambda','匿名函数'],'#csv');
+  n('csv-format','CSV 表格文本','python',P,6,'CSV 用行表示记录，用分隔符区分列。常见格式允许用引号包住包含分隔符的字段。第一行可以是列名。',['csv','逗号分隔值','表头'],'#csv');
+  n('csv-module','csv 标准库模块','python',P,6,'import csv 后，可以用它按 CSV 的引号和分隔符规则读写记录。用 open() 打开的文本文件可以交给它。',['import csv','CSV模块'],'#csv');
+  n('csv-reader','读取 CSV','python',P,6,'csv.reader 通常逐条返回字符串列表，按位置取列。csv.DictReader 默认把首行当列名，后续每条记录返回字典，可用列名取值。',['csv.reader','DictReader','读取表格'],'#csv');
+  n('csv-writer','写入 CSV','python',P,6,'用 writerow() 写一条记录。writer 接收一组按顺序排列的值。DictWriter 接收按列名取值的字典，由 fieldnames 决定写出的列顺序。需要写表头时，可调用 writeheader()。',['csv.writer','DictWriter','writerow','fieldnames','writeheader'],'#csv');
+  n('pillow','Pillow 处理图像文件','python',P,6,'Pillow 是第三方图像库。安装的包叫 Pillow，代码里用 from PIL import Image。Image.open() 读取图像文件，然后可以把图像对象保存为所需格式。',['PIL','Pillow','Image.open','图像读写'],'#binary-files-and-pil');
+  n('animated-gif','把图像帧保存成 GIF','python',P,6,'按顺序收集图像，以第一帧调用 save()。save_all=True 与 append_images 一起保存后续帧，duration 以毫秒指定停留时间，loop=0 表示无限循环。',['GIF 动画','save_all','append_images','duration','loop=0'],'#binary-files-and-pil');
   e('binary','encoding','用于表示','字符先按编码约定对应数字，数字再以位表示。',T,0);
   e('os','cpu','管理资源','操作系统调度处理器资源供程序使用；这不是先后执行的流程线。',T,0);
   e('os','ram','管理资源','操作系统管理内存资源；程序运行时会使用内存。',T,0);
@@ -174,10 +191,44 @@ const NotebookKnowledge = (() => {
   e('main-guard','module','区分运行与导入','测试导入模块时，__name__ 不是 "__main__"，因此受该条件保护的 main 调用不会执行。',P,5,'#unit-tests');
   e('init-py','package','标识常规包','课堂用 __init__.py 把测试目录组织为包；具体 pytest 导入布局也允许不含该文件的测试目录。',P,5,'#organizing-tests-into-folders');
   edges.find(x=>x.id==='init-py--package').refs.push({...ref(P,5),label:'pytest 官方文档 · 测试导入与包布局',url:'https://docs.pytest.org/en/stable/explanation/pythonpath.html'});
+  e('storage','file-io','供文件长期保存','把数据写进存储设备上的文件，程序结束后仍可在之后的运行中读取。',P,6,'#file-io');
+  e('ram','file-io','可把内存数据写入文件','列表和字典暂存在程序内存中；将它们转换成文件格式并写出，才可以下次重新读取。',P,6,'#file-io');
+  e('file-io','file-open','先打开文件','文本读写例子用 open() 取得文件对象，再通过文件对象操作内容。',P,6,'#open');
+  e('file-open','file-modes','用模式指定操作','在 open() 中选 r 读取、w 重写或 a 追加，再对返回的文件对象进行相应操作。',P,6,'#open');
+  e('file-open','file-with','交给 with 管理','with 使用打开的文件对象，离开这段代码时会关闭它。',P,6,'#with');
+  e('file-modes','file-read','用 r 打开再读','r 是读文本的默认模式。用它打开后，可以逐行遍历文件。',P,6,'#with');
+  e('file-modes','file-write','用 w 重写或 a 追加','同样调用 write()，以 w 打开会从空文件写起，以 a 打开会在原有内容后继续写。',P,6,'#open');
+  e('file-with','file-read','在块内读取','在 with 块中，可以逐行遍历文件，也可以把剩余各行读进列表。',P,6,'#with');
+  e('file-with','file-write','在块内写入','在 with 块里调用 write()，离开块时关闭文件并写出缓冲的内容。',P,6,'#with');
+  e('loop','file-read','用 for 逐行读','前面用 for 遍历列表；这里遍历文本文件，每次得到一行字符串。',P,6,'#with');
+  e('file-read','text-rstrip','读完一行就清理','一行通常带着自己的换行符。输出或处理文字前，可以用 rstrip() 取得清理后的字符串。',P,6,'#with');
+  e('string','text-rstrip','调用字符串方法','rstrip() 对读出来的字符串使用，结果还是字符串。',P,6,'#with');
+  e('string','text-split','把一行拆成列表','对一行文本调用 split()，就能得到分隔后的若干字段。',P,6,'#csv');
+  e('file-read','list-append','把各行收集起来','把逐行读取结果 append 到列表，就可以在读完之后统一处理。',P,6,'#with');
+  e('list','list-append','在列表末尾加一项','用 append() 累积文本行、字典记录或图像对象。',P,6,'#with');
+  e('list-append','sorted-key','收集后再排序','先把记录累积到列表，再用 sorted() 得到新的有序列表。',P,6,'#csv');
+  e('function','sorted-key','把函数传给 key','传入函数本身，sorted() 会为每个元素调用它，使用返回值决定顺序。',P,6,'#csv');
+  e('lambda','sorted-key','可直接写排序键','lambda 可以直接从一条字典记录取出指定列，替代为同一操作单独写的 def 函数。',P,6,'#csv');
+  e('file-io','csv-format','可读写表格数据','文本文件既能保存普通文本，也能用 CSV 约定保存多行多列的记录。',P,6,'#csv');
+  e('csv-format','csv-module','按格式解释字段','csv 模块会依据引号、分隔符和换行等约定处理 CSV 数据。',P,6,'#csv');
+  e('file-with','csv-module','交给 csv 读写记录','在 with 块中把打开的文本文件对象传给 reader、writer 或对应的字典版本。',P,6,'#csv');
+  e('module','csv-module','通过 import 使用','csv 随 Python 提供，通过 import csv 导入，就像之前导入其他标准库模块。',P,6,'#csv');
+  e('text-split','csv-reader','带引号时用解析器','字段内部也可能有逗号，例如被引号包住的地址。CSV 读取器会识别引号范围。',P,6,'#csv');
+  e('csv-module','csv-reader','从文本读出记录','reader 按列序生成列表；DictReader 按列名生成字典。两者都可用 for 逐条读取。',P,6,'#csv');
+  e('csv-module','csv-writer','把记录写回文件','writer 和 DictWriter 都使用 writerow()，由模块处理引号、分隔符和换行。',P,6,'#csv');
+  e('dict','csv-reader','可以按列名取值','DictReader 逐条返回字典，访问方式和前面学过的 dict 一样，用列名作键。',P,6,'#csv');
+  e('dict','csv-writer','可按列名写入','DictWriter 将字典的键和值映射到列，按 fieldnames 的顺序写出。',P,6,'#csv');
+  e('csv-reader','sorted-key','可以按某列排序','读入记录后，可用 sorted(records, key=...) 从每条字典中拿到同一列来比较。',P,6,'#csv');
+  e('file-io','pillow','也能读写图像','图像是有特定二进制格式的文件。Pillow 能解析图像数据，并将结果按选定格式保存。',P,6,'#binary-files-and-pil');
+  e('package','pillow','安装后导入','Pillow 通过 pip 安装到 Python 环境，再从 PIL 导入 Image。',P,6,'#binary-files-and-pil');
+  e('image','pillow','可打开图像文件','Pillow 能把支持的图像文件读成 Python 中可以继续处理的图像对象。',P,6,'#binary-files-and-pil');
+  e('argv','pillow','传入图像路径','课堂从 sys.argv[1:] 取命令行提供的路径，跳过脚本名，再用 Image.open() 依次打开。',P,6,'#binary-files-and-pil');
+  e('list-append','animated-gif','累积按顺序播放的帧','循环里把每张图 append 到同一个列表。保存动图时使用这个顺序。',P,6,'#binary-files-and-pil');
+  e('pillow','animated-gif','按帧保存动画','用第一张图像的 save() 保存 GIF，把剩余图像传给 append_images，并设置播放间隔和循环。',P,6,'#binary-files-and-pil');
   // A learning taxonomy is separate from semantic edges and lecture colors.
   // Its containers are navigation, not extra facts/nodes or prerequisites.
   const systems={
-    python:{label:'Python 编程',color:'#e6c98e',branches:{basics:'名称与函数',types:'数据类型',flow:'控制流程',errors:'异常处理',reuse:'库与代码复用',cli:'命令行输入',testing:'单元测试与验证'}},
+    python:{label:'Python 编程',color:'#e6c98e',branches:{basics:'名称与函数',types:'数据类型',flow:'控制流程',errors:'异常处理',reuse:'库与代码复用',cli:'命令行输入',testing:'单元测试与验证',files:'文件读写与 CSV'}},
     web:{label:'Web 开发',color:'#79d8ca',branches:{structure:'网页结构 · HTML',style:'网页样式 · CSS',interaction:'网页交互 · JavaScript',client:'客户端与服务端'}},
     network:{label:'计算机网络',color:'#85b9fc',branches:{address:'地址与名称',transport:'数据传输',application:'应用层通信'}},
     hardware:{label:'计算机基础',color:'#b4a4e8',branches:{representation:'数据表示',components:'硬件组成',system:'系统软件'}},
@@ -194,6 +245,13 @@ const NotebookKnowledge = (() => {
   classify('python','cli',[['argv','sys 模块中的字符串列表','sys 属于 Python 标准库；argv 是其中的列表，不是独立的库。']]);
   classify('python','testing',[['unit-tests','验证函数行为的方法'],['assert','Python 断言语句','这里用于测试预期；断言不替代实际运行中的输入验证。'],['assertion-error','断言失败异常'],['pytest','第三方测试框架','需要安装到相应环境；不是 Python 自带模块。'],['test-cases','输入与预期结果'],['test-functions','测试收集与组织约定'],['pytest-raises','框架提供的异常断言工具']]);
   classify('python','reuse',[['main-guard','模块入口保护惯用写法'],['init-py','常规包的初始化文件','并非所有 pytest 测试目录都必须有 __init__.py；这里说明课堂使用的包布局。']]);
+  classify('python','files',[
+    ['file-io','持久化输入与输出'],['file-open','文件打开函数'],['file-modes','读写模式参数'],
+    ['file-with','上下文管理语句'],['file-read','文本文件读取方法'],['file-write','文本文件写入方法'],
+    ['text-rstrip','字符串方法'],['text-split','字符串方法'],['list-append','列表方法'],
+    ['sorted-key','内置排序函数与键参数'],['lambda','匿名函数表达式'],
+    ['csv-module','Python 标准库模块'],['csv-reader','CSV 解析工具'],['csv-writer','CSV 写入工具'],['pillow','第三方图像库']
+  ]);
   classify('web','structure',[['html','标记语言'],['tags','元素的语法表示'],['link','HTML 超链接元素 / 属性'],['form','HTML 表单元素']]);
   classify('web','style',[['css','样式表语言']]);
   classify('web','interaction',[['javascript','编程语言','JavaScript 也可用于浏览器外；这里对应网页开发课。']]);
@@ -204,7 +262,7 @@ const NotebookKnowledge = (() => {
   classify('hardware','representation',[['binary','数字表示方式'],['encoding','文字与数字的编码约定']]);
   classify('hardware','components',[['cpu','处理器'],['ram','运行时存储硬件'],['storage','持久化存储硬件']]);
   classify('hardware','system',[['os','系统软件']]);
-  classify('media','images',[['pixels','图像单元 / 颜色表示'],['image','图像文件格式']]);
+  classify('media','images',[['pixels','图像单元 / 颜色表示'],['image','图像文件格式'],['animated-gif','多帧图像文件']]);
   classify('media','audio',[['audio','声音的数字表示'],['mp3','音频编码格式'],['wav','音频容器格式'],['midi','音乐演奏事件 / 指令']]);
   classify('media','video',[['video','随时间变化的画面']]);
   classify('media','compression',[['compression','减少数据体积的技术']]);
@@ -212,6 +270,6 @@ const NotebookKnowledge = (() => {
   classify('security','identity',[['password','身份验证凭据'],['twofactor','身份验证方式'],['manager','凭据管理工具']]);
   classify('security','access',[['firewall','流量访问控制工具']]);
   classify('shared','interface',[['api','软件调用接口','跨语言概念；本课用 Python 调用 HTTP API，并不代表 API 只属于 Python。']]);
-  classify('shared','format',[['json','数据交换文本格式','跨语言格式；可以被解析成 Python 对象，但 JSON 本身不是 Python 的 dict。']]);
+  classify('shared','format',[['json','数据交换文本格式','跨语言格式；可以被解析成 Python 对象，但 JSON 本身不是 Python 的 dict。'],['csv-format','表格数据文本格式']]);
   return {nodes, edges, systems, groups:{web:{label:'网页',color:'#79d8ca'},network:{label:'网络',color:'#85b9fc'},python:{label:'Python',color:'#e6c98e'},hardware:{label:'硬件',color:'#b4a4e8'},media:{label:'多媒体',color:'#dc9fa9'},security:{label:'安全',color:'#b3d18b'}}};
 })();
