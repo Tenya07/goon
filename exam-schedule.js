@@ -27,6 +27,11 @@ const VocalExamSchedule = (() => {
     ['2027-01-26', '10:00', 'music', [[room(503), 'Гапонов А. А.']]],
     ['2027-01-28', '10:00', 'pe', [['音乐学校体育馆 · спортивный зал училища']]],
   ];
+  const nearlyPassed = new Map([
+    ['2027-01-16', 'piano'],
+    ['2027-01-22', 'history'],
+    ['2027-01-28', 'pe'],
+  ]);
   const byDay = new Map();
   for (const [date, ...session] of entries) {
     if (!byDay.has(date)) byDay.set(date, []);
@@ -38,9 +43,10 @@ const VocalExamSchedule = (() => {
     const [name, russian] = subjects[subject];
     const exam = subject === 'solo';
     const grouped = ['solo', 'chamber', 'solfege'].includes(subject);
+    const highlighted = nearlyPassed.get(date) === subject;
     const locations = venues.map(([place, staff]) =>
       `<div class="ves-venue"><strong>${place}</strong>${staff ? `<span lang="ru">${staff}</span>` : ''}</div>`).join('');
-    return `<li class="ves-session" data-exam-subject="${subject}">
+    return `<li class="ves-session${highlighted ? ' ves-nearly-passed' : ''}" data-exam-subject="${subject}"${highlighted ? ' title="差不多过了"' : ''}>
       <time class="ves-clock" datetime="${date}T${time}:00+03:00">${time}</time>
       <div class="ves-subject"><strong>${name}</strong><span lang="ru">${russian}</span>
         ${subject === 'music' ? '<a class="ves-review-link" href="?view=music-history" data-go="music-history">打开音乐史复习</a>' : ''}
@@ -54,7 +60,8 @@ const VocalExamSchedule = (() => {
     const [year, number] = month.split('-');
     const days = [...byDay].filter(([date]) => date.startsWith(month)).map(([date, sessions]) => {
       const weekday = dateNames.format(new Date(date + 'T12:00:00+03:00'));
-      return `<section class="ves-day" aria-label="${Number(number)}月${Number(date.slice(-2))}日 ${weekday}">
+      const highlighted = sessions.every(([, subject]) => nearlyPassed.get(date) === subject);
+      return `<section class="ves-day${highlighted ? ' ves-day-nearly-passed' : ''}" aria-label="${Number(number)}月${Number(date.slice(-2))}日 ${weekday}${highlighted ? ' · 差不多过了' : ''}">
         <time class="ves-date" datetime="${date}"><strong>${Number(date.slice(-2))}日</strong><span>${weekday}</span></time>
         <ul>${sessions.map(session => sessionHTML(date, session)).join('')}</ul>
       </section>`;

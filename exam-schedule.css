@@ -17,6 +17,10 @@
 .ves-day ul{list-style:none;padding:0;margin:0}
 .ves-session{display:grid;grid-template-columns:62px minmax(130px,1.15fr) minmax(130px,1fr) 68px;align-items:start;gap:8px 12px;padding:11px 0;margin:0;font-size:13px}
 .ves-session+.ves-session{border-top:1px solid var(--ves-border)}
+.ves-nearly-passed,.ves-day-nearly-passed{background:#e6f2e8}
+.ves-day-nearly-passed{box-shadow:inset 3px 0 #5f9c71}
+.ves-day-nearly-passed .ves-date{padding-left:10px}
+.ves-nearly-passed .ves-subject strong,.ves-day-nearly-passed .ves-date strong{color:#245637}
 .ves-clock{font-weight:720;font-size:15px;letter-spacing:.015em;font-variant-numeric:tabular-nums;color:#354969}
 .ves-subject,.ves-venue{display:grid;gap:2px;min-width:0}
 .ves-subject span,.ves-venue span{color:var(--ves-muted);font-size:12px;overflow-wrap:anywhere}
