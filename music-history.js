@@ -18,17 +18,17 @@ const MusicHistory = (() => {
         learned = new Set();
       }
     }
-    return `<article class="mhr" aria-labelledby="mhr-title">
+    return `<article class="mhr" lang="ru" aria-labelledby="mhr-title">
       <header class="mhr-header">
-        <p class="mhr-course">大二美声 · 冬季考试</p>
-        <h1 id="mhr-title">音乐史 <span lang="ru">История музыки</span></h1>
-        <p>按老师发的两页复习清单整理</p>
+        <p class="mhr-course">II курс · Академическое пение · Зимняя сессия</p>
+        <h1 id="mhr-title">История музыки</h1>
+        <p>Подготовка по списку преподавателя</p>
       </header>
       <div class="mhr-body">
         <div class="mhr-toolbar">
-          <div class="mhr-modes" role="group" aria-label="复习方式">
-            <button type="button" data-mhr-view="oral" aria-pressed="${view === 'oral'}">俄语口试</button>
-            <button type="button" data-mhr-view="listen" aria-pressed="${view === 'listen'}">音乐听辨</button>
+          <div class="mhr-modes" role="group" aria-label="Раздел подготовки">
+            <button type="button" data-mhr-view="oral" aria-pressed="${view === 'oral'}">Устный экзамен</button>
+            <button type="button" data-mhr-view="listen" aria-pressed="${view === 'listen'}">Музыкальная викторина</button>
           </div>
           <p class="mhr-progress" data-mhr-progress role="status">${progressText()}</p>
         </div>
@@ -54,7 +54,7 @@ const MusicHistory = (() => {
   function progressText() {
     const oralDone = oral.filter(topic => learned.has(topic.id)).length;
     const audioDone = [...learned].filter(id => audioIds.has(id)).length;
-    return `口试 ${oralDone} / ${oral.length}　·　听辨 ${audioDone} / ${audioTotal}`;
+    return `Темы ${oralDone} / ${oral.length} · Викторина ${audioDone} / ${audioTotal}`;
   }
 
   function check(id, label) {
@@ -66,31 +66,30 @@ const MusicHistory = (() => {
     const topic = oral[index];
     const nav = oral.map((entry, i) =>
       `<button type="button" data-mhr-topic="${entry.id}" aria-current="${entry === topic ? 'true' : 'false'}">
-        <span class="mhr-number">${i + 1}</span><span>${escapeHTML(entry.zh)}<small lang="ru">${escapeHTML(entry.ru)}</small></span>
-        <span data-mhr-topic-status="${entry.id}" aria-label="${learned.has(entry.id) ? '已会复述' : ''}">${learned.has(entry.id) ? '✓' : ''}</span>
+        <span class="mhr-number">${i + 1}</span><span>${escapeHTML(entry.ru)}</span>
+        <span data-mhr-topic-status="${entry.id}" aria-label="${learned.has(entry.id) ? 'Тема выучена' : ''}">${learned.has(entry.id) ? '✓' : ''}</span>
       </button>`).join('');
     return `<div class="mhr-oral">
-      <details class="mhr-mobile-nav"><summary>选口试题 · ${index + 1} / ${oral.length}</summary><nav data-mhr-mobile-topics aria-label="口试题目">${nav}</nav></details>
-      <nav class="mhr-desktop-nav" aria-label="口试题目">${nav}</nav>
+      <details class="mhr-mobile-nav"><summary>Выбрать тему · ${index + 1} / ${oral.length}</summary><nav data-mhr-mobile-topics aria-label="Экзаменационные темы">${nav}</nav></details>
+      <nav class="mhr-desktop-nav" aria-label="Экзаменационные темы">${nav}</nav>
       <section class="mhr-answer" aria-labelledby="mhr-question">
         <div class="mhr-card-head">
-          <div><p class="mhr-overline">口试 ${index + 1} / ${oral.length}</p>
-          <h2 id="mhr-question" tabindex="-1">${escapeHTML(topic.zh)}</h2>
-          <p class="mhr-ru-title" lang="ru">${escapeHTML(topic.ru)}</p></div>
-          ${check(topic.id, '会复述了')}
+          <div><p class="mhr-overline">Тема ${index + 1} / ${oral.length}</p>
+          <h2 id="mhr-question" tabindex="-1">${escapeHTML(topic.ru)}</h2></div>
+          ${check(topic.id, 'Могу ответить')}
         </div>
         <div class="mhr-cues">
-          <h3>用中文记答题顺序</h3>
+          <h3>План ответа</h3>
           <ol>${topic.key.map(line => `<li>${escapeHTML(line)}</li>`).join('')}</ol>
         </div>
         <details class="mhr-answer-text" open>
-          <summary>俄语参考答案</summary>
+          <summary>Пример ответа</summary>
           <div lang="ru">${topic.answer.map(paragraph => `<p>${escapeHTML(paragraph)}</p>`).join('')}</div>
         </details>
-        <details class="mhr-sources"><summary>查阅来源</summary><div>${links(topic.sources)}</div></details>
+        <details class="mhr-sources"><summary>Источники</summary><div>${links(topic.sources)}</div></details>
         <div class="mhr-pagination">
-          ${index > 0 ? `<button type="button" data-mhr-topic="${oral[index - 1].id}">← 上一题</button>` : '<span></span>'}
-          ${index < oral.length - 1 ? `<button type="button" data-mhr-topic="${oral[index + 1].id}">下一题 →</button>` : ''}
+          ${index > 0 ? `<button type="button" data-mhr-topic="${oral[index - 1].id}">← Предыдущая тема</button>` : '<span></span>'}
+          ${index < oral.length - 1 ? `<button type="button" data-mhr-topic="${oral[index + 1].id}">Следующая тема →</button>` : ''}
         </div>
       </section>
     </div>`;
@@ -98,15 +97,15 @@ const MusicHistory = (() => {
 
   function renderListening() {
     const groups = listening.filter(group => composer === 'all' || group.composer === composer);
-    return `<section aria-label="音乐听辨">
+    return `<section aria-label="Музыкальная викторина">
       <div class="mhr-listen-intro">
-        <label>作曲家 <select data-mhr-composer>
-          <option value="all">全部</option>
+        <label>Композитор <select data-mhr-composer>
+          <option value="all">Все</option>
           ${Object.entries(composers).map(([id, name]) => `<option value="${id}"${id === composer ? ' selected' : ''}>${escapeHTML(name)}</option>`).join('')}
         </select></label>
-        <p>先打开录音听，再展开线索核对。专辑页按乐章编号或原文曲名选曲。</p>
+        <p>Сначала послушайте запись, затем откройте подсказку. В альбоме ищите фрагмент по номеру части или названию в оригинале.</p>
       </div>
-      <details class="mhr-numbering"><summary>清单和录音编号的差异</summary>
+      <details class="mhr-numbering"><summary>Примечания к списку и записям</summary>
         <ul>${notes.map(note => `<li>${escapeHTML(note)}</li>`).join('')}</ul>
       </details>
       <div data-mhr-groups>${groups.map(group => renderGroup(group, composer !== 'all')).join('')}</div>
@@ -116,19 +115,19 @@ const MusicHistory = (() => {
   function renderGroup(group, expanded) {
     const name = composers[group.composer];
     return `<details class="mhr-group"${expanded ? ' open' : ''}>
-      <summary><span><strong>${escapeHTML(group.zh)}</strong><small lang="ru">${escapeHTML(group.ru)}</small></span>
-      <span class="mhr-group-count">${escapeHTML(name)} · ${group.items.length} 段</span></summary>
+      <summary><span><strong>${escapeHTML(group.ru)}</strong></span>
+      <span class="mhr-group-count">${escapeHTML(name)} · ${group.items.length} фрагм.</span></summary>
       <div class="mhr-group-body">
         <div class="mhr-links">${links(group.recordings)}</div>
-        <ol>${group.items.map(([number, russian, chinese, clue, url], index) => `
+        <ol>${group.items.map(([number, title, clue, url], index) => `
           <li class="mhr-track">
             <div class="mhr-track-head"><span class="mhr-number">${escapeHTML(number)}</span>
-              <div><strong lang="ru">${escapeHTML(russian)}</strong><small>${escapeHTML(chinese)}</small></div>
-              ${check(group.id + '-' + index, '会辨认了')}
+              <div><strong>${escapeHTML(title)}</strong></div>
+              ${check(group.id + '-' + index, 'Узнаю на слух')}
             </div>
             <div class="mhr-track-actions">
-              ${url ? link('打开这一段', url) : ''}
-              <details class="mhr-clue"><summary>看辨认线索</summary><p>${escapeHTML(clue)}</p></details>
+              ${url ? link('Слушать фрагмент', url) : ''}
+              <details class="mhr-clue"><summary>На что обратить внимание</summary><p>${escapeHTML(clue)}</p></details>
             </div>
           </li>`).join('')}</ol>
       </div>
@@ -181,7 +180,7 @@ const MusicHistory = (() => {
     for (const status of article.querySelectorAll('[data-mhr-topic-status]')) {
       if (status.dataset.mhrTopicStatus === id) {
         status.textContent = input.checked ? '✓' : '';
-        status.setAttribute('aria-label', input.checked ? '已会复述' : '');
+        status.setAttribute('aria-label', input.checked ? 'Тема выучена' : '');
       }
     }
   });
