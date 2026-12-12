@@ -150,6 +150,78 @@ const MusicHistory = (() => {
 
   let activeRow = null;
   let continuous = true;
+  const soundKey = 'goon.music-history.sound.v1';
+  let level = 100;
+  let muted = false;
+  try {
+    const sound = JSON.parse(localStorage.getItem(soundKey));
+    if (Number.isInteger(sound?.level) && sound.level > 0 && sound.level <= 100) {
+      level = sound.level;
+      muted = sound.muted === true;
+    }
+  } catch {
+    // The player also works without browser storage.
+  }
+
+  function attachVolume(media, audio) {
+    const controls = document.createElement('div');
+    controls.className = 'mhr-volume';
+    controls.innerHTML = `<button type="button" class="mhr-mute" aria-label="Без звука">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="mhr-waves" d="M16 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>
+          <path class="mhr-silent" d="m16 9 6 6m0-6-6 6"/>
+        </svg>
+      </button>
+      <input type="range" min="0" max="100" step="1" class="mhr-volume-range" aria-label="Громкость">
+      <span class="mhr-percent" aria-hidden="true"></span>`;
+    const button = controls.querySelector('button');
+    const slider = controls.querySelector('input');
+    const percent = controls.querySelector('.mhr-percent');
+    // Some mobile browsers reserve volume control for the device buttons.
+    let adjustable = false;
+    try {
+      audio.volume = 0.5;
+      adjustable = audio.volume === 0.5;
+    } catch {}
+    if (!adjustable) {
+      slider.remove();
+      percent.textContent = 'Громкость регулируется на устройстве';
+    }
+    function applySound() {
+      const value = muted ? 0 : level;
+      if (adjustable) {
+        audio.volume = value / 100;
+        slider.value = value;
+        slider.setAttribute('aria-valuetext', value + '%');
+        percent.textContent = value + '%';
+      }
+      audio.muted = muted;
+      button.setAttribute('aria-pressed', String(muted));
+      button.title = muted ? 'Включить звук' : 'Выключить звук';
+    }
+    function saveSound() {
+      applySound();
+      try {
+        localStorage.setItem(soundKey, JSON.stringify({level, muted}));
+      } catch {
+        // Keep the setting across tracks in this tab.
+      }
+    }
+    button.onclick = () => {
+      muted = !muted;
+      saveSound();
+    };
+    slider.oninput = () => {
+      const value = slider.valueAsNumber;
+      muted = value === 0;
+      if (!muted) level = value;
+      saveSound();
+    };
+    applySound();
+    media.append(controls);
+  }
+
   const removal = new MutationObserver(() => {
     if (activeRow && !activeRow.isConnected) closePlayer();
   });
@@ -222,13 +294,15 @@ const MusicHistory = (() => {
     let duration = track.seconds;
     let complete = false;
     let triedOtherFormat = false;
-    media.innerHTML = `<button type="button" class="mhr-toggle" aria-label="Воспроизвести">▶</button>
+    media.innerHTML = `<div class="mhr-transport">
+      <button type="button" class="mhr-toggle" aria-label="Воспроизвести">▶</button>
       <span class="mhr-time">0:00</span>
       <input type="range" min="0" max="${duration}" value="0" step="0.1" aria-label="Позиция воспроизведения">
-      <span class="mhr-duration">${timeText(duration)}</span>`;
+      <span class="mhr-duration">${timeText(duration)}</span></div>`;
     media.append(audio);
-    const toggle = media.querySelector('button');
-    const position = media.querySelector('input');
+    attachVolume(media, audio);
+    const toggle = media.querySelector('.mhr-toggle');
+    const position = media.querySelector('.mhr-transport input');
     const elapsed = media.querySelector('.mhr-time');
     function update(seconds) {
       position.value = seconds;
