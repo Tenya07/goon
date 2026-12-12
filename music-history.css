@@ -87,7 +87,32 @@
 .mhr-track-head{display:grid;grid-template-columns:fit-content(102px) minmax(0,1fr) auto;align-items:start;gap:7px}
 .mhr-track-head .mhr-number{min-width:28px}
 .mhr-track-head strong{overflow-wrap:anywhere}
-.mhr-track-actions{display:flex;flex-wrap:wrap;gap:3px 12px;padding:4px 0 0 35px;font-size:12px}
+.mhr-track-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px;padding:6px 0 0 35px;font-size:12px}
+.mhr .mhr-title-play{background:transparent;border:0;text-align:left;padding:0}
+.mhr .mhr-title-play:hover{color:var(--mhr-blue);text-decoration:underline}
+.mhr .mhr-play{
+  display:inline-flex;align-items:center;gap:10px;background:#284866;color:white;
+  border:1px solid #284866;border-radius:7px;padding:7px 11px;font-weight:650
+}
+.mhr .mhr-play:hover,.mhr .mhr-toggle:hover{background:#1b334c}
+.mhr-play span+span{font-weight:500;font-variant-numeric:tabular-nums;opacity:.88}
+.mhr .mhr-play[aria-expanded=true]{color:#294965;background:#eff4f8;border-color:#c9d6e1}
+.mhr-extra{border-top:1px solid var(--mhr-rule);padding:9px 0 1px;color:var(--mhr-blue);font-size:12px}
+.mhr-player{margin:10px 0 2px 35px;padding:12px 14px;border-radius:9px;background:#f0f4f7;color:#223c56}
+.mhr-media{display:flex;align-items:center;gap:10px;min-width:0;font-size:12px;font-variant-numeric:tabular-nums}
+.mhr-media audio{display:none}
+.mhr .mhr-toggle{
+  flex:none;width:36px;height:36px;border:0;border-radius:50%;
+  background:#284866;color:white;font-size:14px;line-height:1;padding:0
+}
+.mhr-media input[type=range]{display:block;flex:1;min-width:35px;width:100%;margin:0;accent-color:#315579;cursor:pointer}
+.mhr-status:not(:empty){margin-top:6px;font-size:12px}
+.mhr-credit{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px}
+.mhr-credit label{margin-left:auto;display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+.mhr-credit input{margin:0;accent-color:#315579}
+.mhr-credit button{border:1px solid #bdcbd8;border-radius:6px;padding:4px 8px;background:white}
+.mhr-media iframe{display:block;width:100%;max-width:640px;border:0}
+.mhr-video{aspect-ratio:16/9;min-height:200px;border-radius:6px;background:#132339}
 .mhr-clue{color:#414c58}
 .mhr-clue[open]{flex-basis:100%}
 .mhr-clue summary{color:var(--mhr-blue)}
@@ -103,4 +128,10 @@
   .mhr-card-head>div{flex-basis:100%}
   .mhr-track-head{grid-template-columns:fit-content(75px) minmax(0,1fr)}
   .mhr-track-head .mhr-check{grid-column:2;justify-self:start}
+  .mhr-track-actions{padding-left:0}
+  .mhr-player{margin-left:0;padding:10px}
+  .mhr-media{gap:7px}
+  .mhr-credit label{margin-left:0}
+  .mhr-group>summary{grid-template-columns:minmax(0,1fr)}
+  .mhr-group-count{text-align:left;padding-left:18px}
 }

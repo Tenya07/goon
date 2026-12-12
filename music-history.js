@@ -2,7 +2,7 @@ const MusicHistory = (() => {
   const { oral, listening, composers, notes } = MusicHistoryData;
   const audioTotal = listening.reduce((total, group) => total + group.items.length, 0);
   const audioIds = new Set(listening.flatMap(group => group.items.map((_, i) => group.id + '-' + i)));
-  let view = 'oral';
+  let view = new URLSearchParams(location.search).get('mode') === 'listen' ? 'listen' : 'oral';
   let topicId = oral[0].id;
   let composer = 'all';
   let accountKey = '';
@@ -103,7 +103,7 @@ const MusicHistory = (() => {
           <option value="all">Все</option>
           ${Object.entries(composers).map(([id, name]) => `<option value="${id}"${id === composer ? ' selected' : ''}>${escapeHTML(name)}</option>`).join('')}
         </select></label>
-        <p>Сначала послушайте запись, затем откройте подсказку. В альбоме ищите фрагмент по номеру части или названию в оригинале.</p>
+        <p>Откройте произведение, чтобы услышать первую запись. Нажмите на название, чтобы выбрать другую.</p>
       </div>
       <details class="mhr-numbering"><summary>Примечания к списку и записям</summary>
         <ul>${notes.map(note => `<li>${escapeHTML(note)}</li>`).join('')}</ul>
@@ -112,27 +112,212 @@ const MusicHistory = (() => {
     </section>`;
   }
 
+  function timeText(seconds) {
+    const n = Math.max(0, Math.floor(seconds));
+    return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+  }
+
   function renderGroup(group, expanded) {
     const name = composers[group.composer];
-    return `<details class="mhr-group"${expanded ? ' open' : ''}>
+    const count = group.items.length;
+    const unit = count === 1 ? 'запись' : count < 5 ? 'записи' : 'записей';
+    return `<details class="mhr-group" data-group="${group.id}"${expanded ? ' open' : ''}>
       <summary><span><strong>${escapeHTML(group.ru)}</strong></span>
-      <span class="mhr-group-count">${escapeHTML(name)} · ${group.items.length} фрагм.</span></summary>
+      <span class="mhr-group-count">${escapeHTML(name)} · ${count} ${unit}</span></summary>
       <div class="mhr-group-body">
-        <div class="mhr-links">${links(group.recordings)}</div>
-        <ol>${group.items.map(([number, title, clue, url], index) => `
-          <li class="mhr-track">
+        <ol>${group.items.map(([number, title, clue], index) => {
+          const record = MusicHistoryAudio[group.id][index];
+          return `<li class="mhr-track" data-index="${index}">
             <div class="mhr-track-head"><span class="mhr-number">${escapeHTML(number)}</span>
-              <div><strong>${escapeHTML(title)}</strong></div>
+              <button type="button" class="mhr-title-play" data-play><strong>${escapeHTML(title)}</strong></button>
               ${check(group.id + '-' + index, 'Узнаю на слух')}
             </div>
             <div class="mhr-track-actions">
-              ${url ? link('Слушать фрагмент', url) : ''}
+              <button type="button" class="mhr-play" data-play aria-expanded="false">
+                <span class="mhr-play-label">▶ Слушать полностью</span> <span>${timeText(record.seconds)}</span>
+              </button>
               <details class="mhr-clue"><summary>На что обратить внимание</summary><p>${escapeHTML(clue)}</p></details>
             </div>
-          </li>`).join('')}</ol>
+            <div class="mhr-player" hidden></div>
+          </li>`;
+        }).join('')}</ol>
+        <details class="mhr-extra"><summary>Альбомы, ноты и другие исполнения</summary>
+          <div class="mhr-links">${links(group.recordings)}</div>
+        </details>
       </div>
     </details>`;
   }
+
+  let activeRow = null;
+  let continuous = true;
+  const removal = new MutationObserver(() => {
+    if (activeRow && !activeRow.isConnected) closePlayer();
+  });
+
+  function closePlayer() {
+    if (!activeRow) return;
+    removal.disconnect();
+    const player = activeRow.querySelector('.mhr-player');
+    const audio = player.querySelector('audio');
+    if (audio) {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+    }
+    player.replaceChildren();
+    player.hidden = true;
+    const original = MusicHistoryAudio[activeRow.closest('.mhr-group').dataset.group][activeRow.dataset.index];
+    activeRow.querySelector('.mhr-play span:last-child').textContent = timeText(original.seconds);
+    activeRow.querySelector('.mhr-play-label').textContent = '▶ Слушать полностью';
+    activeRow.querySelector('.mhr-play').setAttribute('aria-expanded', 'false');
+    activeRow = null;
+  }
+
+  function openPlayer(row, alternate = false) {
+    closePlayer();
+    const group = row.closest('.mhr-group');
+    const records = MusicHistoryAudio[group.dataset.group];
+    const first = records[Number(row.dataset.index)];
+    const track = alternate ? first.alt : first;
+    const url = new URL(track.url);
+    const youtube = url.hostname === 'www.youtube.com';
+    const player = row.querySelector('.mhr-player');
+    const title = row.querySelector('.mhr-title-play').textContent;
+    const next = row.nextElementSibling;
+    activeRow = row;
+    removal.observe(row.closest('.mhr').parentNode, {childList:true});
+    row.querySelector('.mhr-play-label').textContent = '× Закрыть плеер';
+    row.querySelector('.mhr-play span:last-child').textContent = timeText(track.seconds);
+    row.querySelector('.mhr-play').setAttribute('aria-expanded', 'true');
+    player.hidden = false;
+    player.innerHTML = `<div class="mhr-media"></div>
+      <p class="mhr-status" role="status"></p>
+      <div class="mhr-credit">
+        ${link(youtube ? 'На YouTube · ' + track.source : track.source, track.page || track.url)}
+        ${first.alt?.url.includes('youtube.com/') ? link('Другая запись на YouTube', first.alt.url) :
+          first.alt ? `<button type="button" data-alternate>${alternate ? 'Основная запись' : 'Другая запись'}</button>` : ''}
+        ${!youtube && next && !records[Number(next.dataset.index)].url.includes('youtube.com/')
+          ? `<label><input type="checkbox" data-continuous ${continuous ? 'checked' : ''}> Слушать подряд</label>` : ''}
+      </div>`;
+    const media = player.querySelector('.mhr-media');
+    const status = player.querySelector('.mhr-status');
+    const other = player.querySelector('[data-alternate]');
+    if (other) other.onclick = () => openPlayer(row, !alternate);
+    const auto = player.querySelector('[data-continuous]');
+    if (auto) auto.onchange = () => { continuous = auto.checked; };
+    if (youtube) {
+      const frame = document.createElement('iframe');
+      frame.title = title;
+      frame.className = 'mhr-video';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + url.searchParams.get('v') + '?autoplay=1&playsinline=1&rel=0';
+      if (location.protocol !== 'file:') media.append(frame);
+      status.textContent = location.protocol === 'file:' ? 'Для просмотра откройте запись на YouTube по ссылке ниже.'
+        : 'Если видео не запускается, нажмите ▶ или откройте запись по ссылке ниже.';
+      return;
+    }
+    const audio = document.createElement('audio');
+    const start = track.start || 0;
+    let duration = track.seconds;
+    let complete = false;
+    let triedOtherFormat = false;
+    media.innerHTML = `<button type="button" class="mhr-toggle" aria-label="Воспроизвести">▶</button>
+      <span class="mhr-time">0:00</span>
+      <input type="range" min="0" max="${duration}" value="0" step="0.1" aria-label="Позиция воспроизведения">
+      <span class="mhr-duration">${timeText(duration)}</span>`;
+    media.append(audio);
+    const toggle = media.querySelector('button');
+    const position = media.querySelector('input');
+    const elapsed = media.querySelector('.mhr-time');
+    function update(seconds) {
+      position.value = seconds;
+      elapsed.textContent = timeText(seconds);
+      position.setAttribute('aria-valuetext', timeText(seconds) + ' из ' + timeText(duration));
+    }
+    function finish() {
+      if (complete || !audio.isConnected) return;
+      complete = true;
+      audio.pause();
+      update(duration);
+      if (auto?.checked) openPlayer(next);
+    }
+    function play() {
+      if (audio.error) audio.load();
+      if (complete) audio.currentTime = start;
+      complete = false;
+      status.textContent = 'Загрузка записи…';
+      audio.play().catch(error => {
+        if (error.name === 'AbortError' || !audio.isConnected || audio.error) return;
+        status.textContent = 'Нажмите ▶, чтобы начать воспроизведение.';
+      });
+    }
+    audio.onloadedmetadata = () => {
+      if (Number.isFinite(audio.duration)) {
+        duration = Math.min(track.end ?? audio.duration, audio.duration) - start;
+        if (duration <= 0) {
+          audio.pause();
+          status.textContent = 'Запись недоступна. Откройте источник ниже.';
+          return;
+        }
+        position.max = duration;
+        const displayTime = timeText(Math.round(duration));
+        media.querySelector('.mhr-duration').textContent = displayTime;
+        row.querySelector('.mhr-play span:last-child').textContent = displayTime;
+      }
+      if (start) audio.currentTime = start;
+    };
+    audio.ontimeupdate = () => {
+      if (complete) return;
+      if (track.end && audio.currentTime >= track.end) finish();
+      else update(Math.max(0, audio.currentTime - start));
+    };
+    audio.onended = finish;
+    audio.onplay = () => {
+      toggle.textContent = 'Ⅱ';
+      toggle.setAttribute('aria-label', 'Пауза');
+    };
+    audio.onplaying = () => { status.textContent = ''; };
+    audio.onpause = () => {
+      toggle.textContent = '▶';
+      toggle.setAttribute('aria-label', 'Воспроизвести');
+      if (!audio.error) status.textContent = '';
+    };
+    audio.onerror = () => {
+      if (!audio.isConnected) return;
+      if (track.otherFormat && !triedOtherFormat) {
+        triedOtherFormat = true;
+        audio.src = track.otherFormat;
+        play();
+        return;
+      }
+      status.textContent = 'Не удалось загрузить запись. Попробуйте ещё раз или откройте источник ниже.';
+    };
+    toggle.onclick = () => audio.paused ? play() : audio.pause();
+    position.oninput = () => {
+      if (!audio.readyState) return;
+      complete = false;
+      audio.currentTime = start + Number(position.value);
+      update(Number(position.value));
+    };
+    audio.src = track.url;
+    play();
+  }
+
+  document.addEventListener('click', event => {
+    const summary = event.target.closest('.mhr-group > summary');
+    if (summary) {
+      const group = summary.parentElement;
+      if (!group.open) openPlayer(group.querySelector('.mhr-track'));
+      else if (group.contains(activeRow)) closePlayer();
+      return;
+    }
+    const play = event.target.closest('.mhr-track [data-play]');
+    if (!play) return;
+    const row = play.closest('.mhr-track');
+    if (row === activeRow && play.classList.contains('mhr-play')) closePlayer();
+    else openPlayer(row);
+  });
 
   document.addEventListener('click', event => {
     const button = event.target.closest('.mhr button[data-mhr-view], .mhr button[data-mhr-topic]');
@@ -141,6 +326,7 @@ const MusicHistory = (() => {
     const content = article.querySelector('[data-mhr-content]');
     if (button.dataset.mhrView) {
       if (view === button.dataset.mhrView) return;
+      closePlayer();
       view = button.dataset.mhrView;
       for (const mode of article.querySelectorAll('[data-mhr-view]')) {
         mode.setAttribute('aria-pressed', String(mode === button));
@@ -162,6 +348,7 @@ const MusicHistory = (() => {
     const article = input.closest('.mhr');
     if (!article) return;
     if (input.matches('[data-mhr-composer]')) {
+      closePlayer();
       composer = input.value;
       const groups = listening.filter(group => composer === 'all' || group.composer === composer);
       article.querySelector('[data-mhr-groups]').innerHTML = groups.map(group => renderGroup(group, composer !== 'all')).join('');
