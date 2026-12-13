@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f6ee">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Алеко · Партия альтов — С. В. Рахманинов</title>
+<style>
+:root {
+  --paper: #f8f6ee;
+  --ink: #162e2b;
+  --teal: #0c5c50;
+  --muted: #53645f;
+  --line: #d7d9cf;
+  --light: #e2eee5;
+  --serif: Georgia, "Times New Roman", serif;
+  --gap: clamp(24px, 3.8vw, 62px);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif }
+body > * { width: min(92%, 1440px); margin-inline: auto }
+h1, h2, p { margin: 0 }
+h1, h2 { font: normal 44px/1.05 var(--serif); letter-spacing: -.03em }
+a { color: var(--teal); text-underline-offset: 4px; text-decoration-color: #93b5a9 }
+a:hover { text-decoration-color: currentColor }
+button, select { font: inherit; cursor: pointer; color: inherit }
+button { background: none; padding: 0; border: none }
+button:disabled { opacity: .35; cursor: default }
+button, a, select { touch-action: manipulation }
+:focus-visible { outline: 3px solid #bd6d12; outline-offset: 2px }
+.icon { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.mast, .title, .pdf, .tabs button, .tools, .group, .tools button, .links a, .foot {
+  display: flex; align-items: center; gap: 8px
+}
+.mast, .tools, .foot { justify-content: space-between }
+.mast { padding-block: 26px 22px; border-bottom: 1px solid var(--ink) }
+.title { gap: 26px }
+h1 { font-size: clamp(46px, 5vw, 72px); line-height: 1; margin-top: -.1em }
+.byline { border-left: 1px solid #b1b8ad; padding-left: 26px }
+.composer, .kicker { color: var(--teal); font-size: 11px; font-weight: 700; letter-spacing: .145em; text-transform: uppercase }
+.subtitle { font: 22px/1.4 var(--serif) }
+.pdf { border: 1px solid #a2b9ae; border-radius: 6px; padding: 10px 16px; font-weight: 600; font-size: 14px; text-decoration: none }
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line) }
+.tabs button { justify-content: center; position: relative; padding: 16px 6px; color: var(--muted); font-size: clamp(14px, 1.22vw, 18px) }
+.tabs button span { font: italic .96em var(--serif); color: var(--teal); white-space: nowrap }
+.tabs button[aria-pressed=true] { color: var(--teal); background: linear-gradient(transparent, #e5eee4); font-weight: 600 }
+.tabs button[aria-pressed=true]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--teal) }
+.workspace { display: grid; grid-template-columns: minmax(315px, 31%) minmax(0, 1fr); gap: var(--gap); align-items: start; padding-bottom: 36px }
+.listen { position: sticky; top: 0; padding-block: 26px 16px; max-height: 100vh; max-height: 100dvh; overflow: auto; scrollbar-width: thin }
+h2 { font-size: clamp(31px, 2.8vw, 44px); margin: 6px 0 20px; text-wrap: balance }
+.player { background: var(--teal); position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden }
+.player iframe, #play { display: block; height: 100%; width: 100%; border: 0 }
+#play { position: relative; color: #fff8df; background: radial-gradient(ellipse at 20% 90%, #196c5a, transparent 72%), #103e37 }
+#play:focus-visible { outline-offset: -4px }
+.staff { width: 100%; height: 100%; position: absolute; inset: 0; color: #edcd8a }
+.play-icon { display: grid; place-content: center; margin: auto; width: 17%; aspect-ratio: 1; border-radius: 50%; background: #fbf6df; color: #104f43; box-shadow: 0 2px 22px #081c1d42; transition: transform .16s }
+.play-icon svg { width: clamp(22px, 2vw, 32px) }
+.play-label { position: absolute; bottom: 13%; left: 0; right: 0; font-size: 15px; letter-spacing: .02em; font-weight: 600 }
+.credits { color: var(--muted); font-size: 14px; margin-top: 12px }
+.links { margin: 14px 0 22px; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; font-weight: 600 }
+.links a { gap: 4px }
+.links .icon { width: 15px; height: 15px }
+.cue { border-top: 1px solid var(--line); padding-top: 18px }
+.cue p { margin-top: 6px; font: 19px/1.45 var(--serif) }
+.cue small { display:block; margin-top: 12px; font-size: 13px; color: var(--muted) }
+.cue small::before { content:"▼"; color: #ba5723; margin-right: 6px }
+.reader { min-width: 0 }
+.tools { position: sticky; z-index: 2; top: 0; font-size: 14px; font-weight: 600; padding: 16px 0 12px; background: var(--paper); font-variant-numeric: tabular-nums }
+.group { gap: 2px }
+.tools button, .tools select { min-height: 40px; min-width: 36px; justify-content: center; border: 0; border-radius: 5px; background: transparent }
+.tools select { padding-inline: 4px }
+#entry, #highlight { padding: 0 12px; color: var(--teal); border: 1px solid #b2c6bd }
+#highlight[aria-pressed=true] { background: #d6ecdc; border-color: #a0c8ab; color: #094c3f }
+#highlight[aria-pressed=true] .icon { fill: #83d6a4 }
+#next { background: var(--teal); color: white }
+#reset { font-size: 13px; min-width: 48px }
+.tools .group:nth-child(2) { gap: 8px }
+@media (hover: hover) {
+  .tools button:enabled:hover, .tools select:hover, .tabs button:hover, .pdf:hover { background: var(--light); color: var(--teal) }
+  #highlight:hover, #entry:hover { border-color: var(--teal) }
+  #next:enabled:hover { background: #06392f; color: white }
+  #play:hover .play-icon { transform: scale(1.08) }
+}
+.paper { overflow-x: auto; background: #e5e5da; box-shadow: 0 0 0 1px #2039291c, 0 5px 18px #2039290e }
+.sheet { position: relative; margin: auto; background: white }
+.sheet img { display: block; width: 100%; height: auto }
+#bands { pointer-events: none; position: absolute; inset: 0; mix-blend-mode: multiply }
+#bands span { position: absolute; left: 0; width: 100%; border-left: 4px solid #259763; background: rgb(63 213 121 / 24%) }
+#bands i { position:absolute; transform: translateX(-50%); border: solid transparent; border-width: 11px 7px 0; border-top-color: #ba5723; filter: drop-shadow(0 1px 1px white) }
+#error { padding: 28px }
+.foot { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding: 20px 0 32px; flex-wrap: wrap }
+@media (max-width: 1120px) {
+  body > * { width: 95% }
+  .workspace { grid-template-columns: minmax(280px, 32%) minmax(0, 1fr) }
+  .tools { gap: 2px; font-size: 13px }
+  .tools button, .tools select { min-width: 32px }
+  #entry, #highlight { padding-inline: 8px; gap: 4px }
+  .tools .group:nth-child(2) { gap: 4px }
+}
+@media (min-width: 801px) and (max-width: 980px) {
+  #highlight span, #entry .icon { display: none }
+  .tabs button { flex-direction: column; gap: 2px; padding-block: 10px }
+  .links { gap: 8px 10px }
+}
+@media (max-width: 800px) {
+  body > * { width: calc(100% - 28px) }
+  .mast { padding: 16px 0; flex-wrap: wrap }
+  .title { flex-direction: column; gap: 0; align-items: start }
+  .byline { padding: 0; border: none }
+  .composer { font-size: 10px; margin: 8px 0 1px }
+  .subtitle { font-size: 18px }
+  .pdf { padding: 9px; align-self: flex-start }
+  .mast { position: relative }
+  .pdf { position: absolute; top: 18px; right: 0; font-size: 13px }
+  .tabs { grid-template-columns: 1fr 1fr }
+  .tabs button { padding: 12px 2px; gap: 6px; font-size: 14px }
+  .workspace { display: block; --movie: min(calc((100vw - 28px) * .5625), 30vh); --offset: 0px }
+  .listen { display: contents }
+  .part { margin: 16px 0 12px }
+  .part .kicker { display: inline; margin-right: 6px }
+  h2 { display: inline; font-size: 25px; line-height: 1.12 }
+  .player { aspect-ratio: auto; height: var(--movie); border-radius: 6px }
+  .playing .player { position: sticky; top: 0; z-index: 3; border-radius: 0 }
+  .workspace.playing { --offset: var(--movie) }
+  .play-icon { width: 58px }
+  .credits { margin-top: 7px; font-size: 13px }
+  .credits br { display: none }
+  .links { margin: 7px 0 12px; font-size: 13px }
+  .cue { padding-top: 10px }
+  .cue p { font-size: 17px; line-height: 1.35; margin-top: 4px }
+  .tools { top: var(--offset); padding-block: 8px; gap: 4px }
+  .tools button { min-width: 38px }
+  .paper { margin-inline: -10px }
+  .foot .keys { display: none }
+}
+@media (max-width: 600px) {
+  .tools { flex-wrap: wrap }
+  .tools .group:nth-child(2) { order: -1; flex-basis: 100%; gap: 6px }
+  #highlight, #entry { flex: 1; gap: 8px }
+}
+@media (max-width: 375px) {
+  .tabs button { font-size: 12px; gap: 4px }
+  .tools button { min-width: 32px }
+  .links { column-gap: 12px }
+}
+@media (max-height: 540px) and (max-width: 800px) {
+  .workspace.playing { --offset: 0px }
+  .playing .player { position: relative }
+  .player { height: 220px }
+}
+</style>
+</head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+</svg>
+<header class="mast">
+  <div class="title">
+    <h1>Алеко</h1>
+    <div class="byline">
+      <p class="composer">С. В. Рахманинов</p>
+      <p class="subtitle">Хоровые сцены · Партия альтов</p>
+    </div>
+  </div>
+  <a class="pdf" href="./aleko-alto.pdf" download>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+    Скачать PDF
+  </a>
+</header>
+<nav class="tabs" id="sections" aria-label="Хоровые сцены"></nav>
+<main class="workspace" id="workspace">
+  <section class="listen" aria-label="Исполнение и подсказки">
+    <header class="part" aria-live="polite">
+      <p class="kicker" id="number"></p>
+      <h2 id="title"></h2>
+    </header>
+    <div class="player" id="player">
+      <button id="play" type="button">
+        <svg class="staff" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <path id="line" d="M-16 94Q68 53 185 82T415 46"/>
+            <g id="note" fill="currentColor">
+              <ellipse rx="10" ry="6.5" transform="rotate(-24)"/>
+              <path d="M8-2v-47h2v47z"/>
+            </g>
+          </defs>
+          <g fill="none" stroke="currentColor" opacity=".35">
+            <use href="#line"/><use href="#line" y="14"/><use href="#line" y="28"/>
+            <use href="#line" y="42"/><use href="#line" y="56"/>
+          </g>
+          <g opacity=".72">
+            <use href="#note" x="41" y="109"/><use href="#note" x="87" y="88"/>
+            <use href="#note" x="120" y="102"/><path d="M95 39v7l35 14v-7z" fill="currentColor"/>
+            <use href="#note" x="292" y="101"/><use href="#note" x="328" y="87"/>
+            <path d="M300 52v7l38-14v-7z" fill="currentColor"/>
+            <use href="#note" x="369" y="111"/>
+          </g>
+        </svg>
+        <span class="play-icon" style="position:relative"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 22 12 6 21Z" fill="currentColor"/></svg></span>
+        <span class="play-label" id="playlabel">Смотреть исполнение</span>
+      </button>
+    </div>
+    <p class="credits">Академический хор Банка России<br> 18.03.2023 · <span id="credits">Все голоса</span></p>
+    <div class="links">
+      <a id="youtube" target="_blank" rel="noopener"><span id="extlabel">Открыть на YouTube</span> <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+      <a id="recording" target="_blank" rel="noopener"><span id="track"></span><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+      <a id="zvuk" target="_blank" rel="noopener">Слушать в Звуке <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+    </div>
+    <div class="cue">
+      <h3 class="kicker" style="margin:0">Вступление альтов</h3>
+      <p id="cue"></p>
+      <small>Первый звук альтов. Зелёным отмечены строки, где поют альты.</small>
+    </div>
+  </section>
+  <section class="reader" id="reader" aria-label="Клавир">
+    <div class="tools" id="tools">
+      <div class="group" role="group" aria-label="Страницы клавира">
+        <button id="prev" title="Предыдущая страница (←)" aria-label="Предыдущая страница" aria-keyshortcuts="ArrowLeft">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>
+        </button>
+        <select id="pages" aria-label="Страница клавира"></select>
+        <button id="next" title="Следующая страница (→)" aria-label="Следующая страница" aria-keyshortcuts="ArrowRight">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="group">
+        <button id="entry">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14M8 12h12m-6-6 6 6-6 6"/></svg>
+          К вступлению
+        </button>
+        <button id="highlight" aria-pressed="true" title="Подсветка партии альтов" aria-label="Подсветка партии альтов">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16 15 4l5 5L8 21l-5-5Z M7 12l5 5M14 21h7"/></svg>
+          <span>Альты</span>
+        </button>
+      </div>
+      <div class="group" role="group" aria-label="Масштаб">
+        <button id="out" aria-label="Уменьшить" title="Уменьшить"><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button>
+        <button id="reset" title="По ширине страницы" aria-label="По ширине страницы">100%</button>
+        <button id="in" aria-label="Увеличить" title="Увеличить"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
+      </div>
+    </div>
+    <div class="paper" id="paper">
+      <div class="sheet" id="sheet">
+        <img id="scan" alt="" fetchpriority="high">
+        <div id="bands" aria-hidden="true"></div>
+      </div>
+      <p id="error" role="alert" hidden>Не удалось открыть страницу. <a href="./aleko-alto.pdf" target="_blank" rel="noopener">Открыть PDF</a></p>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <span>Клавир · А. Гутхейль, 1892 · <a href="https://notes.tarakanov.net/katalog/kompozitsii/aleko/" target="_blank" rel="noopener">Источник нот</a></span>
+  <span class="keys">Листайте клавишами ← и →</span>
+</footer>
+<noscript>Для просмотра страниц включите JavaScript или скачайте PDF.</noscript>
+<script src="score.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  if (!window.AlekoScore) {
+    $('error').hidden = false;
+    return;
+  }
+  const {sections, marks} = window.AlekoScore;
+  const {scan, paper, sheet, bands, pages, workspace, player, play, highlight} =
+    Object.fromEntries(['scan','paper','sheet','bands','pages','workspace','player','play','highlight'].map(id => [id, $(id)]));
+  let part, index, zoom = 100;
+  const names = ['nochleg', 'ogni', 'shumyat', 'delo'];
+  const tabs = sections.map((item, i) => {
+    const button = document.createElement('button');
+    const no = document.createElement('span');
+    no.textContent = item.no;
+    button.append(no, i === 0 ? 'Как вольность…' : item.title);
+    button.title = item.title;
+    button.onclick = () => {
+      history.replaceState(null, '', '#' + names[i]);
+      selectPart(i);
+    };
+    $('sections').append(button);
+    return button;
+  });
+  function selectPart(i) {
+    if (part === sections[i]) return;
+    if (part?.video !== sections[i].video) {
+      player.querySelector('iframe')?.remove();
+      workspace.classList.remove('playing');
+      play.hidden = false;
+    }
+    part = sections[i];
+    tabs.forEach((tab, n) => tab.setAttribute('aria-pressed', String(i === n)));
+    $('number').textContent = part.no;
+    $('title').textContent = part.title;
+    $('playlabel').textContent = i >= 2 ? 'Финал с начала' : 'Слушать хор';
+    $('cue').textContent = part.cue;
+    $('extlabel').textContent = part.start ? 'На YouTube с 1:27' : 'Открыть на YouTube';
+    $('zvuk').href = 'https://zvuk.com/track/' + [32488873,32488908,32488909,32488890][i];
+    $('credits').textContent = i === 3 ? 'Финал целиком · «Ужасное дело» с 1:27' : i === 2 ? 'Финал целиком · «О чём шумят?» с начала' : 'Все голоса';
+    $('youtube').href = 'https://www.youtube.com/watch?v=' + part.video + '&t=' + (part.start || 0) + 's';
+    $('recording').href = 'https://www.youtube.com/watch?v=' + part.recording;
+    $('track').textContent = 'Отдельный трек · Н. Ярви · ' + part.duration;
+    $('recording').title = 'Полная запись · Дирижёр Неэме Ярви';
+    pages.replaceChildren(...part.pages.map((p, n) => new Option('С. ' + p, n)));
+    $('entry').title = 'Вступление альтов · с. ' + part.entry;
+    showPage(0, 'initial');
+  }
+  play.onclick = () => {
+    const frame = document.createElement('iframe');
+    frame.title = (part.no === '№ 13' ? 'Финал' : part.title) + ' — Академический хор Банка России';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + part.video
+      + '?autoplay=1&playsinline=1&rel=0';
+    play.hidden = true;
+    player.append(frame);
+    workspace.classList.add('playing');
+  };
+  function scrollToLine(fraction, margin = 0) {
+    const bar = $('tools');
+    const top = parseFloat(getComputedStyle(bar).top) + bar.offsetHeight;
+    const line = sheet.getBoundingClientRect().top + fraction * sheet.offsetHeight;
+    window.scrollBy(0, line - top - margin);
+  }
+  function showPage(n, mode = 'turn') {
+    if (n < 0 || n >= part.pages.length) return;
+    index = n;
+    pages.value = n;
+    $('prev').disabled = n === 0;
+    $('next').disabled = n === part.pages.length - 1;
+    const page = part.pages[n];
+    const rows = marks[page] || [];
+    const src = './pages/' + page + '.png';
+    const ready = () => {
+      bands.replaceChildren(...rows.map(([top, bottom]) => {
+        const band = document.createElement('span');
+        band.style.top = (top * 100) + '%';
+        band.style.height = ((bottom - top) * 100) + '%';
+        return band;
+      }));
+      const entrance = part.entry === page ? part : null;
+      if (entrance) {
+        const arrow = document.createElement('i');
+        arrow.style.top = 'calc(' + rows[entrance.entryMark][0] * 100 + '% - 9px)';
+        arrow.style.left = (entrance.beat * 100) + '%';
+        bands.append(arrow);
+      }
+      paper.scrollLeft = 0;
+      if (mode === 'entry') {
+        bands.hidden = false;
+        highlight.setAttribute('aria-pressed', 'true');
+        paper.scrollLeft = part.beat * sheet.offsetWidth - paper.clientWidth / 2;
+        const row = rows[part.entryMark || 0];
+        scrollToLine(row ? row[0] : 0, row ? Math.min(innerHeight * .17, 145) : 0);
+      } else if (mode === 'turn') {
+        scrollToLine(0);
+      }
+    };
+    $('error').hidden = true;
+    scan.alt = '«' + part.title + '» — клавир, страница ' + page;
+    if (scan.getAttribute('src') === src && scan.complete && scan.naturalWidth) {
+      ready();
+      return;
+    }
+    bands.replaceChildren();
+    scan.onload = ready;
+    scan.onerror = () => { $('error').hidden = false };
+    scan.src = src;
+  }
+  function setZoom(value) {
+    const bar = $('tools');
+    const top = bar.getBoundingClientRect().bottom;
+    const y = Math.max(0, top - sheet.getBoundingClientRect().top);
+    const x = paper.scrollLeft + paper.clientWidth / 2;
+    const ratio = value / zoom;
+    zoom = value;
+    sheet.style.width = zoom + '%';
+    $('reset').textContent = zoom + '%';
+    $('out').disabled = zoom <= 50;
+    $('in').disabled = zoom >= 300;
+    paper.scrollLeft = x * ratio - paper.clientWidth / 2;
+    if (y) scrollToLine(y * ratio / sheet.offsetHeight);
+  }
+  for (const link of document.querySelectorAll('.links a')) {
+    link.addEventListener('click', () => {
+      if (player.querySelector('iframe')) {
+        player.querySelector('iframe').remove();
+        workspace.classList.remove('playing');
+        play.hidden = false;
+      }
+    });
+  }
+  $('prev').onclick = () => showPage(index - 1);
+  $('next').onclick = () => showPage(index + 1);
+  pages.onchange = () => showPage(Number(pages.value));
+  $('entry').onclick = () => showPage(part.pages.indexOf(part.entry), 'entry');
+  highlight.onclick = () => {
+    bands.hidden = !bands.hidden;
+    highlight.setAttribute('aria-pressed', String(!bands.hidden));
+  };
+  $('in').onclick = () => setZoom(zoom + 25);
+  $('out').onclick = () => setZoom(zoom - 25);
+  $('reset').onclick = () => setZoom(100);
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.target === pages || e.target.isContentEditable) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      showPage(index + (e.key === 'ArrowRight' ? 1 : -1));
+    }
+  });
+  function readHash() { selectPart(Math.max(0, names.indexOf(location.hash.slice(1)))); }
+  window.addEventListener('hashchange', readHash);
+  readHash();
+})();
+</script>
+</body>
+</html>

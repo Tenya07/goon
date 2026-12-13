@@ -2708,6 +2708,7 @@ function renderOperas(){
       <div class="top" data-toggle="${id}"><input type="checkbox" id="op-${id}" ${done?'checked':''} data-check="${id}"><label class="nm" for="op-${id}">${esc(name)}${hint?`<span>${esc(hint)}</span>`:''}</label><span class="car">${open?'收起':'写笔记'}${res.length?' · '+res.length+' 个资源':''}</span></div>
       <div class="opru">${ru?`<span class="ru">${esc(ru)}</span>`:''}${orig?`<span class="or">${esc(orig)}</span>`:''}
         ${res.some(([,c])=>/^https?:\/\//i.test(c.url||''))?`<a class="osrch" href="${esc(res.find(([,c])=>/^https?:\/\//i.test(c.url||''))[1].url)}" target="_blank" rel="noopener">观看录像</a>`:''}
+        ${id==='rachmaninov-aleko'?'<a class="osrch" href="aleko/" target="_blank" rel="noopener">Партия альтов · Ноты и записи</a>':''}
         <a class="osrch" href="https://yandex.ru/video/search?text=${q}" target="_blank" rel="noopener">Яндекс 搜录像</a>
         <a class="osrch" href="https://www.youtube.com/results?search_query=${orig?q2:q}" target="_blank" rel="noopener">YouTube</a></div>
       <div class="body">
