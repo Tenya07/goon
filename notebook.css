@@ -110,3 +110,5 @@
 .nb-flow-node.nb-node:hover,.nb-flow-node.nb-node:focus-visible{opacity:1}
 .nb-flow-node.nb-node:hover .nb-flow-card,.nb-flow-node.nb-node:focus-visible .nb-flow-card{stroke:#d7fff7;stroke-width:2}
 @media(max-width:960px){.nb-map-layout.nb-flow-layout{grid-template-columns:minmax(0,1fr)}}
+.nb-map-detail a.nb-source{color:#90dcda;text-underline-offset:3px;line-height:1.65}
+.nb-map-detail a.nb-source:hover{color:#e0fffd}

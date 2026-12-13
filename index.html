@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b12"><style>[hidden]{display:none!important}</style>
 <title>五年学习本</title>
-<link rel="stylesheet" href="notebook.css?v=20261130-flow-chart">
+<link rel="stylesheet" href="notebook.css?v=20261213-sql-map">
 <link rel="stylesheet" href="exam-schedule.css?v=20261209-nearly-passed">
 <link rel="stylesheet" href="music-history.css?v=20261213-volume">
 <link rel="stylesheet" href="study-roadmap.css?v=20261119">
@@ -626,10 +626,10 @@ body.locked .shell{visibility:hidden}
 </div>
 
 <script src="study-roadmap.js?v=20261119"></script>
-<script src="knowledge.js?v=20261201-file-io"></script>
+<script src="knowledge.js?v=20261213-sql-map"></script>
 <script src="official-notes.js?v=20261112-tests"></script>
 <script src="graph-flow.js?v=20261130-flow-chart"></script>
-<script src="notebook.js?v=20261201-note-directory"></script>
+<script src="notebook.js?v=20261213-sql-map"></script>
 <script src="exam-schedule.js?v=20261209-nearly-passed"></script>
 <script src="music-history-data.js?v=20261213-full"></script>
 <script src="music-history-audio.js?v=20261213-full"></script>
@@ -1844,7 +1844,7 @@ async function ttSave(t){
 
 // ---------- 渲染 ----------
 const initialView=new URLSearchParams(location.search).get('view');
-let cur=['circle','exams','music-history'].includes(initialView)?initialView:'tt', openOp=null, draft={}, editing=null, openLessons={}, openWk=null, openHw=null; // editing = {r,c}
+let cur=['circle','exams','music-history','computer'].includes(initialView)?initialView:'tt', openOp=null, draft={}, editing=null, openLessons={}, openWk=null, openHw=null; // editing = {r,c}
 let askApi=undefined, askState={}, askCtl=null; // askApi: undefined=还在问、null=用不了
 const ASK_ERR={
   not_granted:'你还没让这个页面用 Claude，所以这里暂时问不了。',

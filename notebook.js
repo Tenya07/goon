@@ -5,6 +5,8 @@ const Notebook = (() => {
   const O = typeof NotebookOfficialNotes==='undefined'?{}:NotebookOfficialNotes;
   const state = {mode:'notes', selected:'y1-cs50t:4', noteSource:'mine', editing:false, query:'', course:'all', group:'all', system:'all', branch:'all', node:'html', edge:null, graphQuery:'', mapView:'grid',flowScope:'near',treeSystem:'python',treeBranch:'basics'};
   const officialScroll=new Map();
+  const params=window.location ? new URLSearchParams(window.location.search) : null;
+  let requestedConcept=params?.get('view')==='computer' ? params.get('concept') : null;
   let accountKey = null, drafts = {}, statuses = {}, timer = null, queue = Promise.resolve();
   let flowScroll = null;
   let noteListScroll = null, focusedListNote = null;
@@ -25,6 +27,7 @@ const Notebook = (() => {
     try { drafts=JSON.parse(localStorage.getItem(key)||'{}'); } catch(_) {}
     Object.assign(state,{mode:'notes',selected:'y1-cs50t:4',noteSource:'mine',editing:false,query:'',course:'all',node:'html',edge:null,group:'all',system:'all',branch:'all',graphQuery:'',mapView:'grid',flowScope:'near',treeSystem:'python',treeBranch:'basics'});
     try {const view=JSON.parse(localStorage.getItem(key+':view')||'{}');if(['notes','map','courses'].includes(view.mode))state.mode=view.mode;if(typeof view.selected==='string')state.selected=view.selected;}catch(_){}
+    if(requestedConcept) state.mode='map';
   }
   function persistView(){if(!accountKey)return;try{localStorage.setItem(accountKey+':view',JSON.stringify({mode:state.mode,selected:state.selected}));}catch(_) {}}
   function persistDrafts() {
@@ -56,7 +59,21 @@ const Notebook = (() => {
   const textFor = r => drafts[r.key]?.text ?? r.text;
   function sourceTitle(r) {
     const w=SYLLABI[r.course]?.weeks[r.index];
-    return `${r.course==='y1-cs50t'?'CS50T':'CS50P'} · ${w?.t||'课程讲义'}`;
+    const name={'y1-cs50t':'CS50T','y1-cs50p':'CS50P','y1-cs50sql':'CS50 SQL'}[r.course];
+    return `${name||SYLLABI[r.course]?.name||'课程'} · ${w?.t||'课程讲义'}`;
+  }
+  function lectureLinks(lessons) {
+    return lessons.map(r=>{
+      const key=r.course+':'+r.index;
+      const label=sylNotes(r.course)[r.index]?'我的笔记':'这讲尚未记笔记';
+      const reading=O[key] ? `<button type="button" class="nb-plain" data-nb-official="${key}">阅读本讲官方笔记 ↗</button>`
+        : r.course==='y1-cs50sql' ? `<a class="nb-source" href="${html(r.url)}" target="_blank" rel="noopener">阅读官方讲义对应章节 ↗</a>` : '';
+      return `<button type="button" class="nb-note-link" data-nb-note="${key}"><strong>${html(sourceTitle(r))} ↗</strong><span>${label}</span></button>${reading}`;
+    }).join('');
+  }
+  function practiceLink(node) {
+    const task=node.practice;
+    return task ? `<a class="nb-source" href="${html(task.url)}" target="_blank" rel="noopener">复习题目 · ${html(task.name)} ↗</a>` : '';
   }
   function sources(refs) {
     const unique=new Map(refs.filter(watched).map(r=>[r.url,r]));
@@ -148,7 +165,7 @@ const Notebook = (() => {
   }
   function relatedTo(id, edges) {return new Set([id,...edges.filter(e=>e.from===id||e.to===id).map(e=>e.from===id?e.to:e.from)]);}
   const taxonomyMatches=n=>(state.system==='all'||n.taxonomy.system===state.system)&&(state.branch==='all'||n.taxonomy.branch===state.branch);
-  const searchText=n=>normalize([n.title,n.description,...n.aliases,K.systems[n.taxonomy.system].label,K.systems[n.taxonomy.system].branches[n.taxonomy.branch],n.taxonomy.kind,n.taxonomy.scope].join(' '));
+  const searchText=n=>normalize([n.title,n.description,n.practice?.name,...n.aliases,K.systems[n.taxonomy.system].label,K.systems[n.taxonomy.system].branches[n.taxonomy.branch],n.taxonomy.kind,n.taxonomy.scope].join(' '));
   function graphData() {
     const all=activeNodes(), edges=activeEdges(all), q=normalize(state.graphQuery);
     let ids=new Set(all.map(n=>n.id));
@@ -198,7 +215,7 @@ const Notebook = (() => {
     const connected=edges.filter(e=>e.from===node.id||e.to===node.id);
     const lessons=[...new Map(node.refs.filter(watched).map(r=>[`${r.course}:${r.index}`,r])).values()];
     const t=node.taxonomy,system=K.systems[t.system];
-    return `<div class="nb-detail-label">课上讲过 · ${html(system.label)}</div><nav class="nb-tax-path" aria-label="知识点所属体系"><button type="button" data-nb-system="all">计算机科学</button><span>›</span><button type="button" data-nb-system="${t.system}">${html(system.label)}</button><span>›</span><button type="button" data-nb-system="${t.system}" data-nb-branch="${t.branch}">${html(system.branches[t.branch])}</button></nav><h3>${html(node.title)}</h3><dl class="nb-concept-type"><dt>它是什么</dt><dd>${html(t.kind)}</dd></dl><div class="nb-detail-label nb-purpose-label">用途 / 作用</div><p>${html(node.description)}</p>${t.scope?`<p class="nb-scope-note">${html(t.scope)}</p>`:''}<h4>在哪里学到 · 连接原笔记</h4>${lessons.map(r=>`<button type="button" class="nb-note-link" data-nb-note="${r.course}:${r.index}"><strong>${html(sourceTitle(r))} ↗</strong><span>${sylNotes(r.course)[r.index]?'打开原有笔记':'这讲尚未记笔记'}</span></button>${O[`${r.course}:${r.index}`]?`<button type="button" class="nb-plain" data-nb-official="${r.course}:${r.index}">阅读本讲官方笔记 ↗</button>`:''}`).join('')}<h4>直接关系 · ${connected.length}</h4>${connected.map(e=>{const other=nodes.find(n=>n.id===(e.from===node.id?e.to:e.from));return `<button type="button" class="nb-relation" data-nb-edge="${e.id}"><small>${e.from===node.id?'→':'←'} ${html(e.label)}</small>${html(other.title)}</button>`;}).join('')||'<p>这里暂时没有核对过的连线。</p>'}<h4>课程依据</h4>${sources(node.refs)}`;
+    return `<div class="nb-detail-label">课上讲过 · ${html(system.label)}</div><nav class="nb-tax-path" aria-label="知识点所属体系"><button type="button" data-nb-system="all">计算机科学</button><span>›</span><button type="button" data-nb-system="${t.system}">${html(system.label)}</button><span>›</span><button type="button" data-nb-system="${t.system}" data-nb-branch="${t.branch}">${html(system.branches[t.branch])}</button></nav><h3>${html(node.title)}</h3><dl class="nb-concept-type"><dt>它是什么</dt><dd>${html(t.kind)}</dd></dl><div class="nb-detail-label nb-purpose-label">用途 / 作用</div><p>${html(node.description)}</p>${t.scope?`<p class="nb-scope-note">${html(t.scope)}</p>`:''}<h4>在哪里学到 · 连接原笔记</h4>${lectureLinks(lessons)}${practiceLink(node)}<h4>直接关系 · ${connected.length}</h4>${connected.map(e=>{const other=nodes.find(n=>n.id===(e.from===node.id?e.to:e.from));return `<button type="button" class="nb-relation" data-nb-edge="${e.id}"><small>${e.from===node.id?'→':'←'} ${html(e.label)}</small>${html(other.title)}</button>`;}).join('')||'<p>这里暂时没有核对过的连线。</p>'}<h4>课程依据</h4>${sources(node.refs)}`;
   }
   function taxonomyHTML(){
     const all=activeNodes(),system=K.systems[state.system],family=all.filter(taxonomyMatches);
@@ -206,6 +223,12 @@ const Notebook = (() => {
     return `<section class="nb-taxonomy" aria-label="知识体系目录"><div class="nb-tax-heading"><span class="nb-detail-label">知识体系</span><span>按课程语境组织 · 分类归属与知识关系分开呈现</span></div><div class="nb-system-tabs"><button type="button" data-nb-system="all" aria-pressed="${state.system==='all'}">全部体系 <small>${all.length}</small></button>${Object.entries(K.systems).map(([id,s])=>{const count=all.filter(n=>n.taxonomy.system===id).length;return count?`<button type="button" data-nb-system="${id}" style="--system-color:${s.color}" aria-pressed="${state.system===id}">${html(s.label)} <small>${count}</small></button>`:'';}).join('')}</div>${system?`<div class="nb-branch-tabs"><button type="button" data-nb-system="${state.system}" data-nb-branch="all" aria-pressed="${state.branch==='all'}">全部分类</button>${Object.entries(system.branches).map(([id,label])=>{const count=all.filter(n=>n.taxonomy.system===state.system&&n.taxonomy.branch===id).length;return count?`<button type="button" data-nb-system="${state.system}" data-nb-branch="${id}" aria-pressed="${state.branch===id}">${html(label)} <small>${count}</small></button>`:'';}).join('')}</div><div class="nb-tax-members" aria-label="当前分类的已学知识点">${family.map(n=>`<button type="button" data-nb-tax-node="${n.id}" aria-pressed="${state.node===n.id}"><span>${html(n.title)}</span><small>${html(n.taxonomy.kind)}</small></button>`).join('')}</div><p class="nb-tax-help">关系图会保留与当前分类直接相连的知识点。</p>`:`<p class="nb-tax-help">点一个体系，再逐层查看分类和具体知识点。${selected?`当前：${html(K.systems[selected.taxonomy.system].label)} › ${html(K.systems[selected.taxonomy.system].branches[selected.taxonomy.branch])} › ${html(selected.title)}`:''}</p>`}</section>`;
   }
   function afterRender() {
+    for(const column of document.querySelectorAll('.nb-tree-options')){
+      const active=column.querySelector('[aria-pressed=true]');
+      if(!active) continue;
+      const item=active.getBoundingClientRect(), box=column.getBoundingClientRect();
+      if(item.bottom>box.bottom) column.scrollTop+=item.bottom-box.bottom+5;
+    }
     const list=document.getElementById('nb-note-list');
     if(list&&noteListScroll?.key===list.dataset.viewKey){
       list.scrollTop=noteListScroll.top;
@@ -280,7 +303,7 @@ const Notebook = (() => {
     if(!node)return '<p>选择一个知识点，查看它的说明。</p>';
     const taxonomy=node.taxonomy,system=K.systems[taxonomy.system],relations=activeEdges(all).filter(e=>e.from===node.id||e.to===node.id);
     const lessons=[...new Map(node.refs.filter(watched).map(r=>[`${r.course}:${r.index}`,r])).values()];
-    return `<div class="nb-detail-label">知识点说明</div><h3>${html(node.title)}</h3><p class="nb-tree-belongs">属于：<b>${html(system.label)}</b> → <b>${html(system.branches[taxonomy.branch])}</b></p><dl class="nb-concept-type"><dt>它是什么</dt><dd>${html(taxonomy.kind)}</dd></dl><p>${html(node.description)}</p>${taxonomy.scope?`<details class="nb-tree-extra"><summary>补充说明</summary><p>${html(taxonomy.scope)}</p></details>`:''}<h4>课上在哪里讲过</h4>${lessons.map(r=>`<button type="button" class="nb-note-link" data-nb-note="${r.course}:${r.index}"><strong>${html(sourceTitle(r))} ↗</strong><span>我的笔记</span></button>${O[`${r.course}:${r.index}`]?`<button type="button" class="nb-plain" data-nb-official="${r.course}:${r.index}">阅读本讲官方笔记 ↗</button>`:''}`).join('')}<details class="nb-tree-extra"><summary>相关知识 · ${relations.length}</summary><p class="nb-save">这里是知识之间的联系，不代表分类归属。</p>${relations.map(e=>{const other=all.find(n=>n.id===(e.from===node.id?e.to:e.from));return `<button type="button" class="nb-relation" data-nb-tree-node="${other.id}"><small>${html(e.label)}</small>${html(other.title)}</button>`;}).join('')}</details><details class="nb-tree-extra"><summary>查看来源</summary>${sources(node.refs)}</details>`;
+    return `<div class="nb-detail-label">知识点说明</div><h3>${html(node.title)}</h3><p class="nb-tree-belongs">属于：<b>${html(system.label)}</b> → <b>${html(system.branches[taxonomy.branch])}</b></p><dl class="nb-concept-type"><dt>它是什么</dt><dd>${html(taxonomy.kind)}</dd></dl><p>${html(node.description)}</p>${taxonomy.scope?`<details class="nb-tree-extra"><summary>补充说明</summary><p>${html(taxonomy.scope)}</p></details>`:''}<h4>课上在哪里讲过</h4>${lectureLinks(lessons)}${practiceLink(node)}<details class="nb-tree-extra"><summary>相关知识 · ${relations.length}</summary><p class="nb-save">这里是知识之间的联系，不代表分类归属。</p>${relations.map(e=>{const other=all.find(n=>n.id===(e.from===node.id?e.to:e.from));return `<button type="button" class="nb-relation" data-nb-tree-node="${other.id}"><small>${html(e.label)}</small>${html(other.title)}</button>`;}).join('')}</details><details class="nb-tree-extra"><summary>查看来源</summary>${sources(node.refs)}</details>`;
   }
   function treeHTML(){
     const all=activeNodes(),systems=Object.entries(K.systems).filter(([id])=>all.some(n=>n.taxonomy.system===id));
@@ -297,7 +320,7 @@ const Notebook = (() => {
     const columns=column('体系','先选一个学习领域',systems.map(([id,s])=>`<button type="button" data-nb-tree-system="${id}" aria-pressed="${id===systemId}"><span>${html(s.label)}</span><small>${all.filter(n=>n.taxonomy.system===id).length}</small></button>`).join(''))+
       column('分类',html(system.label)+'里面的分类',branches.map(([id,label])=>`<button type="button" data-nb-tree-branch="${id}" aria-pressed="${id===branchId}"><span>${html(label)}</span><small>${all.filter(n=>n.taxonomy.system===systemId&&n.taxonomy.branch===id).length}</small></button>`).join(''))+
       column('知识点',html(branchTitle)+'包含的知识点',family.map(n=>`<button type="button" data-nb-tree-node="${n.id}" aria-pressed="${n.id===state.node}"><span>${html(n.title)}</span></button>`).join(''));
-    return `${mapViewTabs()}<div class="nb-map-intro"><p>从左往右看：体系 → 分类 → 知识点。</p><div class="nb-map-controls"><input type="search" id="nb-graph-search" placeholder="搜索知识点，例如 pytest" value="${html(state.graphQuery)}" aria-label="搜索知识点"></div></div>${query?`<section class="nb-tree-results" aria-label="知识点搜索结果"><h3>搜索结果 · ${results.length}</h3>${results.map(n=>`<button type="button" data-nb-tree-node="${n.id}"><strong>${html(n.title)}</strong><span>${html(K.systems[n.taxonomy.system].label)} → ${html(K.systems[n.taxonomy.system].branches[n.taxonomy.branch])} → ${html(n.title)}</span></button>`).join('')||'<p>没有匹配的知识点，换个词试试。</p>'}</section>`:''}<div class="nb-tree-path" aria-label="当前知识点的分类路径"><span>${html(system.label)}</span><b>→</b><span>${html(branchTitle)}</span><b>→</b><strong>${html(node?.title||'')}</strong></div><div class="nb-tree-layout"><div class="nb-tree-columns" aria-label="知识分类三栏">${columns}</div><aside class="nb-map-detail" aria-label="知识点说明">${treeDetail(node,all)}</aside></div>`;
+    return `${mapViewTabs()}<div class="nb-map-intro"><p>从左往右看：体系 → 分类 → 知识点。</p><div class="nb-map-controls"><input type="search" id="nb-graph-search" placeholder="搜索 JOIN、Moneyball、pytest…" value="${html(state.graphQuery)}" aria-label="搜索知识点"></div></div>${query?`<section class="nb-tree-results" aria-label="知识点搜索结果"><h3>搜索结果 · ${results.length}</h3>${results.map(n=>`<button type="button" data-nb-tree-node="${n.id}"><strong>${html(n.title)}</strong><span>${html(K.systems[n.taxonomy.system].label)} → ${html(K.systems[n.taxonomy.system].branches[n.taxonomy.branch])} → ${html(n.title)}</span></button>`).join('')||'<p>没有匹配的知识点，换个词试试。</p>'}</section>`:''}<div class="nb-tree-path" aria-label="当前知识点的分类路径"><span>${html(system.label)}</span><b>→</b><span>${html(branchTitle)}</span><b>→</b><strong>${html(node?.title||'')}</strong></div><div class="nb-tree-layout"><div class="nb-tree-columns" aria-label="知识分类三栏">${columns}</div><aside class="nb-map-detail" aria-label="知识点说明">${treeDetail(node,all)}</aside></div>`;
   }
   function mapHTML() {
     if(state.mapView==='grid')return gridHTML();
@@ -310,12 +333,20 @@ const Notebook = (() => {
     if(!edges.some(edge=>edge.id===state.edge))state.edge=null;
     const viewKey=html([state.flowScope,state.flowScope==='near'?state.node:'',state.system,state.branch,state.graphQuery].join('|'));
     const options=[['near','相关路径'],['all','全部关系']].map(([id,label])=>`<button type="button" data-nb-flow-scope="${id}" aria-pressed="${state.flowScope===id}">${label}</button>`).join('');
-    return `${mapViewTabs()}<div class="nb-map-intro"><p>沿箭头看知识点之间的关系。</p><div class="nb-map-controls"><input type="search" id="nb-graph-search" placeholder="搜索知识点，例如 HTTP" value="${html(state.graphQuery)}" aria-label="搜索知识点"></div></div>
+    return `${mapViewTabs()}<div class="nb-map-intro"><p>沿箭头看知识点之间的关系。</p><div class="nb-map-controls"><input type="search" id="nb-graph-search" placeholder="搜索 JOIN、Moneyball、HTTP…" value="${html(state.graphQuery)}" aria-label="搜索知识点"></div></div>
       ${taxonomyHTML()}<div class="nb-map-layout nb-flow-layout"><section class="nb-flow-panel" aria-label="知识关系图"><header class="nb-flow-heading"><div><strong>${state.flowScope==='near'&&state.node?html(eligible.nodes.find(node=>node.id===state.node).title):'全部关系'}</strong><span>${nodes.length} 个知识点 · ${edges.length} 条关系</span></div><div class="nb-flow-options" aria-label="显示范围">${options}</div></header>
       <div class="nb-flow-scroll" id="nb-flow-scroll" data-view-key="${viewKey}" tabindex="0" aria-label="可滚动的知识关系图">${graphSVG(nodes,edges)}</div></section><aside class="nb-map-detail" aria-label="知识关系详情">${graphDetail(nodes,edges)}</aside></div>`;
   }
   function renderWorkspace() {
     loadDrafts();
+    // A shared link may arrive before the signed-in user's progress has loaded.
+    if(requestedConcept){
+      const found=activeNodes().find(n=>n.id===requestedConcept);
+      if(found){
+        Object.assign(state,{mode:'map',mapView:'tree',node:found.id,treeSystem:found.taxonomy.system,treeBranch:found.taxonomy.branch});
+        requestedConcept=null;
+      }
+    }
     return `<div class="nb">${header()}${state.mode==='map'?mapHTML():noteHTML()}</div>`;
   }
   function updateStatus() {
@@ -359,7 +390,18 @@ const Notebook = (() => {
     const target=e.target.closest('[data-nb-mode],[data-nb-note],[data-nb-edit],[data-nb-save],[data-nb-new],[data-nb-node],[data-nb-edge],[data-nb-concept],[data-nb-flow-scope],[data-nb-copy],[data-nb-duplicate],[data-nb-system],[data-nb-tax-node],[data-nb-source],[data-nb-official],[data-nb-map-view],[data-nb-tree-system],[data-nb-tree-branch],[data-nb-tree-node]');
     if(!target)return false;
     const d=target.dataset;
-    if(d.nbMapView&&Object.hasOwn(mapViews,d.nbMapView)){state.mapView=d.nbMapView;state.edge=null;state.graphQuery='';render();return true;}
+    requestedConcept=null;
+    if(d.nbMapView&&Object.hasOwn(mapViews,d.nbMapView)){
+      const selected=activeNodes().find(n=>n.id===state.node);
+      if(selected && d.nbMapView==='tree' && state.mapView==='flow'){
+        state.treeSystem=selected.taxonomy.system;
+        state.treeBranch=selected.taxonomy.branch;
+      }
+      if(selected && d.nbMapView==='flow' && !taxonomyMatches(selected)){
+        state.system=state.branch='all';
+      }
+      state.mapView=d.nbMapView;state.edge=null;state.graphQuery='';render();return true;
+    }
     if(['near','all'].includes(d.nbFlowScope)){state.flowScope=d.nbFlowScope;render();return true;}
     if(d.nbTreeSystem){state.treeSystem=d.nbTreeSystem;state.treeBranch='';state.graphQuery='';state.edge=null;render();return true;}
     if(d.nbTreeBranch){state.treeBranch=d.nbTreeBranch;state.graphQuery='';state.edge=null;render();return true;}
@@ -382,7 +424,7 @@ const Notebook = (() => {
   document.addEventListener('input',e=>{
     if(e.target.id==='nb-editor'){if(!e.isComposing)input(e.target.value);else{loadDrafts();const key=state.selected;drafts[key]={text:e.target.value,base:drafts[key]?.base??serverText(key),updatedAt:Date.now()};persistDrafts();}return;}
     if(e.target.id==='nb-search'){state.query=e.target.value;render();}
-    if(e.target.id==='nb-graph-search'){state.graphQuery=e.target.value;const q=normalize(state.graphQuery.trim());if(q){const match=activeNodes().find(n=>normalize(n.title)===q||n.aliases.some(a=>normalize(a)===q))||activeNodes().find(n=>normalize(n.title).includes(q));if(match){state.node=match.id;state.edge=null;if(!taxonomyMatches(match)){state.system='all';state.branch='all';}}}render();}
+    if(e.target.id==='nb-graph-search'){state.graphQuery=e.target.value;const q=normalize(state.graphQuery.trim());if(q){const match=activeNodes().find(n=>normalize(n.title)===q||n.aliases.some(a=>normalize(a)===q))||activeNodes().find(n=>normalize(n.title).includes(q));if(match){state.node=match.id;state.treeSystem=match.taxonomy.system;state.treeBranch=match.taxonomy.branch;state.edge=null;if(!taxonomyMatches(match)){state.system='all';state.branch='all';}}}render();}
   });
   document.addEventListener('compositionend',e=>{if(e.target.id==='nb-editor')input(e.target.value);});
   document.addEventListener('change',e=>{if(e.target.id==='nb-course'){state.course=e.target.value;render();}if(e.target.id==='nb-group'){state.group=e.target.value;state.edge=null;render();}});

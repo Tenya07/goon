@@ -2,9 +2,9 @@
    Notes are never treated as an exhaustive syllabus or as proof of mastery. */
 const NotebookKnowledge = (() => {
   const nodes = [], edges = [];
-  const T = 'y1-cs50t', P = 'y1-cs50p';
+  const T = 'y1-cs50t', P = 'y1-cs50p', Q = 'y1-cs50sql';
   const ref = (course, index, anchor = '') => ({course, index,
-    url: course === T ? `https://cs50.harvard.edu/technology/notes/${index + 1}/${anchor}` : `https://cs50.harvard.edu/python/notes/${index}/${anchor}`});
+    url: course === T ? `https://cs50.harvard.edu/technology/notes/${index + 1}/${anchor}` : `https://cs50.harvard.edu/${course===Q?'sql':'python'}/notes/${index}/${anchor}`});
   function n(id, title, group, course, index, description, aliases = [], anchor = '') {
     nodes.push({id, title, group, description, aliases:[title, ...aliases], refs:[ref(course,index,anchor)]});
   }
@@ -229,6 +229,11 @@ const NotebookKnowledge = (() => {
   // Its containers are navigation, not extra facts/nodes or prerequisites.
   const systems={
     python:{label:'Python 编程',color:'#e6c98e',branches:{basics:'名称与函数',types:'数据类型',flow:'控制流程',errors:'异常处理',reuse:'库与代码复用',cli:'命令行输入',testing:'单元测试与验证',files:'文件读写与 CSV'}},
+    sql:{label:'数据库与 SQL',color:'#65d3d4',branches:{
+      read:'数据库与查询',filter:'条件筛选',rank:'排序与截取',stats:'聚合与别名',
+      keys:'表关系与键',join:'连接表',sets:'子查询与集合',groups:'分组与计算',
+      design:'数据库设计',rules:'约束与表结构变更'
+    }},
     web:{label:'Web 开发',color:'#79d8ca',branches:{structure:'网页结构 · HTML',style:'网页样式 · CSS',interaction:'网页交互 · JavaScript',client:'客户端与服务端'}},
     network:{label:'计算机网络',color:'#85b9fc',branches:{address:'地址与名称',transport:'数据传输',application:'应用层通信'}},
     hardware:{label:'计算机基础',color:'#b4a4e8',branches:{representation:'数据表示',components:'硬件组成',system:'系统软件'}},
@@ -271,5 +276,149 @@ const NotebookKnowledge = (() => {
   classify('security','access',[['firewall','流量访问控制工具']]);
   classify('shared','interface',[['api','软件调用接口','跨语言概念；本课用 Python 调用 HTTP API，并不代表 API 只属于 Python。']]);
   classify('shared','format',[['json','数据交换文本格式','跨语言格式；可以被解析成 Python 对象，但 JSON 本身不是 Python 的 dict。'],['csv-format','表格数据文本格式']]);
-  return {nodes, edges, systems, groups:{web:{label:'网页',color:'#79d8ca'},network:{label:'网络',color:'#85b9fc'},python:{label:'Python',color:'#e6c98e'},hardware:{label:'硬件',color:'#b4a4e8'},media:{label:'多媒体',color:'#dc9fa9'},security:{label:'安全',color:'#b3d18b'}}};
+
+  // A concept belongs to one branch. Its lecture controls visibility.
+  const practice = {
+    cyberchase: [0, 'Cyberchase'], views: [0, '36 Views'], players: [0, 'Players'],
+    packages: [1, 'Packages, Please'], dese: [1, 'DESE'], moneyball: [1, 'Moneyball']
+  };
+  const sqlNodes = new Map();
+  function sql(week, branch, slug, anchor, title, kind, description, aliases=[], task='') {
+    const id='sql-'+slug;
+    n(id,title,'sql',Q,week,description,aliases,'#'+anchor);
+    const node=nodes[nodes.length-1];
+    node.taxonomy={system:'sql',branch,kind,scope:''};
+    sqlNodes.set(slug,node);
+    if(task) {
+      const [set,name]=practice[task];
+      node.practice={name,url:`https://cs50.harvard.edu/sql/psets/${set}/${task}/`};
+    }
+  }
+
+  sql(0,'read','database','what-is-a-database','数据库与表','数据组织方式','表里的一行是一条记录，一列是这类记录的一个属性。先说清一行代表什么，才能判断该数行数还是数不同的球员。',['database','table','row','column','数据库管理系统','行与列','база данных','таблица']);
+  sql(0,'read','sqlite','getting-started-with-sqlite','SQL 与 SQLite','查询语言与数据库引擎','SQL 是描述查询的语言，SQLite 是执行它的数据库引擎。用 .open 打开具体的 .db 文件，再用 .tables 确认当前库里有哪些表。',['DBMS','Structured Query Language','.tables','.open','.quit','no such table','查询语言','запрос']);
+  sql(0,'read','select','select','SELECT 与 FROM','选列与指定数据源','FROM 指定从哪张表取数，SELECT 决定结果显示哪些列。在 Cyberchase 里只想看剧名，就只选 title，筛选季数的列也可以不显示。',['SELECT','FROM','SELECT *','选列','查询','выбрать'],'cyberchase');
+  sql(0,'read','quotes','where','列名与文本值','标识符与字符串','双引号标出表名和列名，单引号包住文本值。写 "artist" = \'Hokusai\' 时，左边取当前行的画家，右边是固定的名字。',['单引号','双引号','引号','identifier','строка'],'views');
+  sql(0,'read','distinct','aggregate-functions','DISTINCT 去重','结果去重','按所选列的整个组合去重。只选画家时每位画家出现一次，再加上作品名就会保留每个不同的画家与作品组合。',['DISTINCT','重复','уникальные']);
+  sql(0,'filter','where','where','WHERE 筛行','行过滤条件','WHERE 对每行判断条件，只留下结果为真的行。要看第一季的标题，先按 season 筛行，再用 SELECT 指定输出列。',['WHERE','过滤','筛选','条件','условие'],'cyberchase');
+  sql(0,'filter','logic','where','AND · OR · NOT','逻辑运算','AND 要求同时成立，OR 允许任一成立，NOT 反转条件。找左右手交叉的球员时，把两种投打组合各用括号括好，再用 OR 连接。',['AND','OR','NOT','括号','逻辑','и или не'],'players');
+  sql(0,'filter','between','ranges','BETWEEN 范围','比较运算','BETWEEN 2019 AND 2022 包括首尾两年。比较日期时要留意列里存的是日期还是含时间的时间戳。<> 表示不等于。',['BETWEEN','范围','<>','!=','比较','диапазон']);
+  sql(0,'filter','null','null','NULL 与 IS NULL','缺失值判断','NULL 表示值缺失，和数字 0、空字符串含义不同。找没有首秀日期的球员，用 debut IS NULL。写 = NULL 得不到真值。',['NULL','IS NULL','IS NOT NULL','空值','缺失','пустое значение'],'players');
+  sql(0,'filter','like','like','LIKE 模式匹配','文本匹配','% 可以匹配任意长度的文本，_ 只匹配一个字符。%river% 可找出标题中间含 river 的画，river% 则要求从 river 开头。',['LIKE','%','_','通配符','模糊匹配','шаблон'],'views');
+  sql(0,'rank','order','order-by','ORDER BY 排序','多列排序','ASC 升序，DESC 降序。按首秀日期由近到远排，日期相同的球员再按名和姓升序排。第二个排序键只处理前一列并列的情况。',['ORDER BY','ASC','DESC','排序','сортировка'],'players');
+  sql(0,'rank','limit','limit','LIMIT 取前几行','限制结果条数','LIMIT 10 最多返回十行。要取身高最高的十人，先按身高降序排。只按姓名排序，取到的就是姓名靠前的十人。',['LIMIT','前十','Top N','限制行数','ограничение'],'players');
+  sql(0,'stats','count','aggregate-functions','COUNT 计数','聚合函数','COUNT(*) 数所有符合条件的行，COUNT(debut) 只数首秀日期有值的行。COUNT(DISTINCT 列名) 只数非空的不同值。',['COUNT','COUNT(*)','计数','количество'],'players');
+  sql(0,'stats','aggregate','aggregate-functions','SUM 与 AVG','求和与平均值','SUM 把非空数值相加，AVG 对非空值求平均。缺失身高不参与平均，身高为 0 则会参与。',['SUM','AVG','聚合','平均数','平均值','总和','сумма','среднее'],'players');
+  sql(0,'stats','minmax','aggregate-functions','MIN 与 MAX','求极值','查某位画家的最大对比度，先用 WHERE 保留他的作品，再对这些行求 MAX。若还要知道是哪幅画，可按对比度降序查看并留意并列。',['MIN','MAX','最大值','最小值','极值','максимум'],'views');
+  sql(0,'stats','round','aggregate-functions','ROUND 与 AS','舍入与列别名','ROUND(AVG(height), 2) 先求平均身高，再把结果四舍五入到两位小数。AS 给结果列起名，原表里的列名不会改变。',['ROUND','AS','四舍五入','别名','alias','округление'],'players');
+
+  sql(1,'keys','er','entity-relationship-diagrams','ER 图与关系','实体与基数','先问两边各能对应几条。一个球员可以有多条薪资记录，一条薪资记录只属于一个球员。读 ER 图还要看能否为零。',['ER','ERD','一对一','一对多','one to many','one to one','один ко многим']);
+  sql(1,'keys','primary','primary-keys','主键 PRIMARY KEY','记录标识','主键用于唯一标识一行。不同球员可能同名，做排名交集时比较球员 ID，最后再显示姓名。',['主键','primary key','PK','первичный ключ'],'moneyball');
+  sql(1,'keys','foreign','foreign-keys','外键 FOREIGN KEY','表之间的引用','包裹的寄出地址和收件地址都能指向地址表。先分清需要哪种地址，再用相应的地址 ID 关联。',['外键','foreign key','FK','внешний ключ'],'packages');
+  sql(1,'keys','bridge','keys','多对多与关联表','关系建模','一本书可以有多位作者，一位作者也能写多本书。关联表用一行记录一对作者 ID 和书 ID，两边都能重复出现。',['多对多','many to many','关联表','中间表','многие ко многим']);
+  sql(1,'join','join','join','JOIN 与 ON','按条件连接表','JOIN 把匹配的行拼在一起，ON 写匹配规则。查学区经费和师资时，按学区 ID 连表。表名.列名可以区分来自不同表的同名列。',['JOIN','ON','INNER JOIN','内连接','连表','表名.列名','соединение'],'dese');
+  sql(1,'join','match','join','多条件连接','匹配粒度','同一球员有多年的工资和比赛记录。只按球员 ID 连接会把不同年份也配起来。再对齐年份后，同年仍可能有多条表现记录。',['多列连接','年份','匹配','重复行','player_id','year'],'moneyball');
+  sql(1,'join','left','join','LEFT JOIN','左外连接','左表每行都会保留。左边有一个包裹，右边没有扫描记录，结果里仍有这个包裹，右侧各列填 NULL。若有三条匹配记录，就得到三行。',['LEFT OUTER JOIN','左连接','外连接','левое соединение'],'packages');
+  sql(1,'join','outer','join','RIGHT 与 FULL JOIN','右外连接与全外连接','RIGHT JOIN 保留右表全部记录。FULL JOIN 还保留两边未匹配的记录，缺少的一侧填 NULL。FULL OUTER JOIN 是同一种写法。',['RIGHT JOIN','FULL JOIN','FULL OUTER JOIN','右连接','全连接']);
+  sql(1,'join','natural','join','NATURAL JOIN','自动匹配同名列','数据库用两表所有同名列做等值匹配。它不会猜哪个 ID 代表同一种东西。两表都有 name 时，名字也会参与匹配。',['自然连接','同名列']);
+  sql(1,'sets','subquery','subqueries','子查询','嵌套查询','一个 SELECT 的结果可以作为另一个查询的输入。DESE 中先求全体平均经费，再把每个学区的经费和这个数比较。',['subquery','subqueries','嵌套查询','подзапрос','подзапросы'],'dese');
+  sql(1,'sets','in','in','IN 成员判断','集合筛选','子查询返回多条 ID 时，可以用 IN 检查当前 ID 是否在其中。比如先找到所有目标包裹的 ID，再筛选它们的扫描记录。',['IN','NOT IN','子查询结果','внутри'],'packages');
+  sql(1,'sets','union','sets','UNION 并集','集合运算','把两份查询结果上下合并。两边列数要相同，列按位置对应。UNION 去掉重复行，UNION ALL 保留重复行。',['UNION','UNION ALL','并集','集合','объединение']);
+  sql(1,'sets','intersect','sets','INTERSECT 交集','集合运算','Moneyball 第 12 题要找同时进入两份前十榜的球员。一份按每次安打的成本排，一份按每个打点的成本排。对两份球员 ID 取交集，最后再查姓名。',['INTERSECT','交集','两份榜单','RBI','12.sql','пересечение'],'moneyball');
+  sql(1,'sets','except','sets','EXCEPT 差集','集合运算','保留只在第一份结果中出现的行。用全部包裹 ID 减去已扫描的包裹 ID，就能找到没有扫描记录的包裹。两边调换后含义也会改变。',['EXCEPT','差集','разность']);
+  sql(1,'groups','group','groups','GROUP BY 分组','分组汇总','每个年份有许多球员的薪资。按年份分组再求 AVG，每年得到一个平均值。换成按球队分组，就是每队一个值。',['GROUP BY','分组','группировка'],'moneyball');
+  sql(1,'groups','having','groups','HAVING 筛组','聚合后的条件','WHERE 决定哪些评分参与统计，HAVING 决定统计后保留哪些书。例如先按书分组求平均分，再保留平均分高于 4 的书。',['HAVING','组过滤','分组筛选','для групп']);
+  sql(1,'groups','ratio','groups','比率与除零','计算列','算每次安打的成本前先排除安打为 0 的记录。在 SQLite 中，两个整数相除会截去小数部分。需要小数时，可先把分子乘以 1.0。',['除法','除零','整数除法','dollars per hit','salary','安打'],'moneyball');
+
+  sql(2,'design','schema','creating-a-database-schema','表结构 Schema','数据库结构','先确定每张表的一行代表什么，再定列、主键和引用关系。在 SQLite 命令行用 .schema 查看已有的建表语句。',['schema','.schema','表结构','设计数据库','схема']);
+  sql(2,'design','normal','normalizing','规范化','减少冗余','每次排练都抄一遍曲名和作曲家，改名时就要改很多行。把作品单独存表，排练记录只引用作品 ID，修改就有了明确的位置。',['normalize','normalization','normalizing','规范化','нормализация']);
+  sql(2,'design','create','create-table','CREATE TABLE','建表语句','把设计写成表名、列定义和约束。例如作品表用一个整数 ID 作主键，另设一列 TEXT 存曲名。建表后可以用 .schema 核对。',['建表','创建表','создание таблицы']);
+  sql(2,'design','types','data-types-and-storage-classes','SQLite 存储类别','值的实际存储方式','SQLite 的五种存储类别是 NULL、INTEGER、REAL、TEXT、BLOB。作品编号可用整数，标题用文本，音频二进制内容可用 BLOB。',['storage classes','数据类型','integer','real','text','blob','типы данных']);
+  sql(2,'design','affinity','type-affinities','类型亲和性','列的类型偏好','在普通的 SQLite 表里，列声明会影响写入时的类型转换。例如有数字亲和性的列可能把字符串 42 存成整数。电话号码需要保留前导零时可用 TEXT。',['type affinity','类型倾向','NUMERIC','亲和性']);
+  sql(2,'rules','composite','table-constraints','复合主键','表级约束','同一位歌手能唱多部作品，同一部作品也有多位歌手。若每对歌手与作品只允许记录一次，可以把两个 ID 一起作为主键。',['联合主键','composite key','表约束']);
+  sql(2,'rules','constraints','column-constraints','NOT NULL 与 UNIQUE','非空与唯一约束','NOT NULL 要求不能缺值。UNIQUE 限制重复值，在 SQLite 里仍允许多个 NULL。若学号必填且不能重复，要同时表达两个要求。',['UNIQUE','NOT NULL','非空','唯一','列约束','constraints']);
+  sql(2,'rules','check','column-constraints','CHECK 与 DEFAULT','范围约束与默认值','CHECK 可以限定评分在 1 到 5 之间。若评分必填，还需要 NOT NULL。DEFAULT 在插入时没有指定这一列的情况下提供默认值。',['CHECK','DEFAULT','检查约束','默认值']);
+  sql(2,'rules','alter','altering-tables','ALTER 与 DROP','结构变更','ALTER TABLE 可以重命名表或增减列。DROP TABLE 会移除整张表及其数据。改结构前先核对表名和依赖。',['ALTER TABLE','DROP TABLE','改表','删表','RENAME']);
+
+  // Each connection is explained at the point where both ideas can be used.
+  function link(from,to,label,explanation) {
+    const a=sqlNodes.get(from), b=sqlNodes.get(to);
+    const source=b.refs[0];
+    const later=a && a.refs[0].index>source.index ? a.refs[0] : source;
+    const edge={id:(a?.id||from)+'--'+b.id,from:a?.id||from,to:b.id,label,explanation,refs:[later]};
+    if(!a) edge.refs.push(nodes.find(node=>node.id===from).refs[0]);
+    edges.push(edge);
+  }
+  link('database','sqlite','用引擎打开库','一个 SQLite 文件可以装多张表。先用 .tables 看表名，避免在错误的库里查表。');
+  link('sqlite','select','执行查询','在 SQLite 命令行中输入 SELECT 查询，分号表示语句结束。');
+  link('database','select','从表中选列','表决定有哪些列可用，SELECT 决定展示哪些列。');
+  link('select','quotes','区分列名和值','SELECT "title" 从每行取标题。单引号包住的 title 则是固定文本。');
+  link('select','distinct','压缩重复结果','先想清楚要输出的列，再决定要不要按这些列的组合去重。');
+  link('select','where','选列与筛行','在 Players 中筛选出生地可以用 WHERE，最终输出姓名只需在 SELECT 中列出姓名。');
+  link('quotes','where','比较列和文本','等号左侧引用列，右侧可以给出单引号包住的文本常量。');
+  link('where','logic','组合筛选条件','将左右手两种投打组合分别用 AND 写成一组，再用 OR 连接。');
+  link('logic','between','简写闭区间','年份大于等于起点且小于等于终点，可以写成 BETWEEN 起点 AND 终点。');
+  link('where','null','筛出缺失值','在 WHERE 中用 IS NULL 筛出没有值的记录，IS NOT NULL 则只保留有值的记录。');
+  link('where','like','按文本模式筛选','WHERE 只保留 LIKE 匹配的行。百分号放在关键词两侧可查找包含该词的标题。');
+  link('where','order','先筛选再排序','要在指定国家的球员中比较身高，先限定出生国家，再按身高降序。');
+  link('order','limit','截取排名','先定方向和并列时的次序，再用 LIMIT 取前几行，结果才可复现。');
+  link('select','count','从列值到统计','COUNT(*) 统计行数，COUNT(列名) 只统计该列有值的行。');
+  link('distinct','count','统计不同值','同一名球员可能有多条记录。数不同球员时对球员 ID 使用 COUNT(DISTINCT …)。');
+  link('null','count','影响计数','缺失的首秀日期会被 COUNT(debut) 跳过，球员这行仍会被 COUNT(*) 计入。');
+  link('where','aggregate','决定统计范围','先按首秀年份筛选，再求平均身高，只有符合年份条件的球员才会参与统计。');
+  link('where','minmax','限定极值范围','WHERE 选定画家，再由 MAX 计算这些作品中的最大对比度。');
+  link('aggregate','round','整理结果列','先算平均值再舍入。逐条舍入后求平均可能得到不同结果。');
+  link('minmax','order','从极值找到记录','MAX 只返回最高值。按该列排序还能显示对应的姓名或作品名，遇到并列要决定保留几行。');
+
+  link('database','er','画出表之间的关系','从一行的含义出发，判断它能关联另一张表的几行。');
+  link('er','primary','标识实体','ER 图中的实体落到表里后，要能区分每条记录。');
+  link('primary','foreign','引用另一张表','地址表用 ID 标识一个地点。包裹表通过地址 ID 指向它，可以区分寄件地和收件地。');
+  link('er','bridge','拆解多对多','作者与书的多对多关系可以拆成两条一对多关系，关联表每行存一对 ID。');
+  link('foreign','bridge','用两列连接两端','关联表的一列引用书，另一列引用作者。查询一个方向时沿另一列找到对应实体。');
+  link('foreign','join','给出匹配依据','学区表的 id 和经费表的 district_id 可以用 ON 对齐。字段名可以不同。');
+  link('join','match','避免跨年错配','工资与表现都按年记录。同一人的不同年份若相互配对，工资与本垒打数就对不上。');
+  link('join','left','保留未匹配的左行','内连接略过未匹配的包裹。用左连接可以继续追查没有扫描记录的包裹。');
+  link('left','null','找出没有匹配的记录','左连接后检查右表本来不为空的主键。它为 NULL 时，说明这一行没有匹配到右表。');
+  link('left','outer','改变保留哪一侧','左连接保留左表全部记录，右连接保留右表全部记录，全连接两边都保留。');
+  link('join','natural','比较匹配规则','ON 明确指定匹配条件。NATURAL JOIN 会把所有同名列都算进条件，表结构变化后结果可能随之改变。');
+  link('select','subquery','把查询结果用作输入','一个 SELECT 可以嵌在另一条语句里，先查出出版社的编号，再按编号查书。');
+  link('aggregate','subquery','把平均值作为门槛','用子查询先算出总体平均支出，外层查询就能逐个比较各学区的支出。');
+  link('subquery','in','接受多行结果','子查询可能给出多本书的 ID。用 IN 检查每本书是否在这个集合里。');
+  link('bridge','in','沿关联表查找','先从关联表取出某位作者对应的全部书 ID，再按这些 ID 取书名。');
+  link('join','union','横向配对与纵向合并','JOIN 让匹配记录的列并排出现，UNION 把两份列数相同的结果上下合并并去重。');
+  link('distinct','union','理解去重范围','DISTINCT 在一次查询里去重。UNION 合并两份结果后去重，保留重复行时改用 UNION ALL。');
+  link('union','intersect','从任一榜到两榜都有','两份榜单取并集会得到至少入围一次的人，取交集只留下两边都入围的人。');
+  link('union','except','从合并改成排除','EXCEPT 只保留左侧有而右侧没有的行，顺序会影响答案。');
+  link('intersect','in','按入围 ID 取姓名','用两个榜单的交集作为 IN 的输入，外层球员表就能取到对应姓名。');
+  link('primary','intersect','用 ID 区分同名球员','取交集比较的是整行。两份结果都只选球员 ID，排名指标不同也能识别同一个人。');
+  link('aggregate','group','每组单独统计','同一列工资按年分组后，AVG 对各年分别计算，得到每年一行。');
+  link('group','having','只保留符合条件的组','按书分组后，可用 HAVING AVG(rating) > 4 检查整组的平均分。');
+  link('where','having','区分筛行和筛组','先筛掉低分再算平均，会改变参与计算的记录。要找均分高的书，就在算完每组平均分后再筛组。');
+  link('match','ratio','对齐分子和分母','计算每次安打成本时，先确认工资和安打数属于同一个人、同一年，再排除分母为零的记录。');
+  link('ratio','order','按单位成本排名','安打成本和打点成本分别从小到大排序，两份排名可能不同。');
+  link('limit','intersect','每榜先取前十','分别排序并截取前十，再对两份 ID 取交集。先求交集再截取不能保证都在前十。');
+
+  link('er','schema','从图到结构','图里确定实体和对应数量，表结构中再明确列、键与约束。');
+  link('database','schema','描述表的构成','数据行保存具体内容，表结构规定这些行有哪些列及限制。');
+  link('schema','normal','减少重复维护','把多次出现且应保持一致的作品信息拆成独立表，排练表引用其主键。');
+  link('normal','create','把拆表方案建出来','作品与排练分别建表，排练表保存关联作品的编号。');
+  link('create','types','选择数据表示','指定列类型之前，先确定要保存整数、文本还是二进制内容。');
+  link('types','affinity','区分值和列','存储类别描述一个具体值，亲和性描述列倾向于如何保存输入。');
+  link('bridge','composite','约束配对唯一','歌手和作品各自能重复，但把两列合成主键就能限制同一对只出现一次。');
+  link('primary','composite','多列共同标识','无法用单列区分每行时，可以用多列的组合标识一条记录。');
+  link('create','constraints','定义合法输入','建表时确定哪些列必填，哪些列不能重复，例如学生的学号。');
+  link('null','constraints','防止缺失','IS NULL 能查到已有的缺失值，NOT NULL 可以在写入时阻止缺失值。');
+  link('constraints','check','组合约束','必填评分同时需要非空和范围约束。只限制范围，缺失值仍可能通过检查。');
+  link('create','alter','维护现有表','第一次创建用 CREATE TABLE，之后要修改表名或增减列时可以用 ALTER TABLE。');
+
+  link('csv-format','database','表格数据的两种存法','CSV 按行存文本。导入数据库后，可以给每列指定用途，用查询筛选并关联记录。');
+  link('csv-reader','select','按列读取数据','DictReader 读到一行后用列名取值，SELECT 可以在查询中提前选出需要的列。');
+  link('condition','where','把条件用在每一行','Python 的 if 决定一段代码是否执行，SQL 的 WHERE 决定一条记录是否入选。');
+  link('boolean','logic','组合真假条件','两边都能组合条件。SQL 遇到 NULL 时还可能得到未知，WHERE 只保留真值。');
+  link('sorted-key','order','指定排序依据','Python 的 sorted 用 key 取比较值。ORDER BY 直接列出排序表达式及各自方向。');
+  link('dict','primary','通过键定位记录','Python 字典的键能定位一个值，表的主键能定位一行。实际代码中两者由不同机制实现。');
+  link('number','ratio','比较整数除法','Python 中 5 / 2 得到 2.5。在 SQLite 中，两个整数用 / 相除得到 2，使用 5.0 / 2 才得到 2.5。');
+  link('test-cases','left','用未匹配的行做测试','准备两条左表记录，只让其中一条匹配到右表。若用了 LEFT JOIN，结果必须能找到两条左表记录。');
+
+  return {nodes, edges, systems, groups:{sql:{label:'SQL',color:systems.sql.color},web:{label:'网页',color:'#79d8ca'},network:{label:'网络',color:'#85b9fc'},python:{label:'Python',color:'#e6c98e'},hardware:{label:'硬件',color:'#b4a4e8'},media:{label:'多媒体',color:'#dc9fa9'},security:{label:'安全',color:'#b3d18b'}}};
 })();
