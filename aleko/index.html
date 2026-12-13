@@ -67,6 +67,9 @@ h2 { font-size: clamp(31px, 2.8vw, 44px); margin: 6px 0 20px; text-wrap: balance
 .cue small { display:block; margin-top: 12px; font-size: 13px; color: var(--muted) }
 .cue small::before { content:"▼"; color: #ba5723; margin-right: 6px }
 .reader { min-width: 0 }
+.reader[aria-busy="true"] .tools::after { content: ""; position: absolute; bottom: 0; left: 0; width: 36%; height: 2px; background: var(--teal); animation: loading 1s ease-in-out infinite alternate }
+@keyframes loading { to { transform: translateX(175%) } }
+@media (prefers-reduced-motion: reduce) { .reader[aria-busy="true"] .tools::after { animation: none; width: 100% } }
 .tools { position: sticky; z-index: 2; top: 0; font-size: 14px; font-weight: 600; padding: 16px 0 12px; background: var(--paper); font-variant-numeric: tabular-nums }
 .group { gap: 2px }
 .tools button, .tools select { min-height: 40px; min-width: 36px; justify-content: center; border: 0; border-radius: 5px; background: transparent }
@@ -326,6 +329,22 @@ h2 { font-size: clamp(31px, 2.8vw, 44px); margin: 6px 0 20px; text-wrap: balance
     const line = sheet.getBoundingClientRect().top + fraction * sheet.offsetHeight;
     window.scrollBy(0, line - top - margin);
   }
+  // Warm only the next leaf and the first entrance, after the visible scan loads.
+  const ahead = new Map();
+  function prepare(n) {
+    const targets = new Set([part.pages[n + 1], n === 0 ? part.entry : null]);
+    targets.delete(part.pages[n]);
+    for (const p of ahead.keys()) if (!targets.has(p)) ahead.delete(p);
+    if (navigator.connection?.saveData) return;
+    for (const p of targets) {
+      if (!p || ahead.has(p)) continue;
+      const img = new Image();
+      img.fetchPriority = 'low';
+      img.onerror = () => ahead.delete(p);
+      ahead.set(p, img);
+      img.src = './pages/' + p + '.png';
+    }
+  }
   function showPage(n, mode = 'turn') {
     if (n < 0 || n >= part.pages.length) return;
     index = n;
@@ -336,6 +355,9 @@ h2 { font-size: clamp(31px, 2.8vw, 44px); margin: 6px 0 20px; text-wrap: balance
     const rows = marks[page] || [];
     const src = './pages/' + page + '.png';
     const ready = () => {
+      $('reader').setAttribute('aria-busy', 'false');
+      sheet.hidden = false;
+      prepare(n);
       bands.replaceChildren(...rows.map(([top, bottom]) => {
         const band = document.createElement('span');
         band.style.top = (top * 100) + '%';
@@ -366,9 +388,13 @@ h2 { font-size: clamp(31px, 2.8vw, 44px); margin: 6px 0 20px; text-wrap: balance
       ready();
       return;
     }
-    bands.replaceChildren();
+    $('reader').setAttribute('aria-busy', 'true');
     scan.onload = ready;
-    scan.onerror = () => { $('error').hidden = false };
+    scan.onerror = () => {
+      $('reader').setAttribute('aria-busy', 'false');
+      sheet.hidden = true;
+      $('error').hidden = false;
+    };
     scan.src = src;
   }
   function setZoom(value) {
