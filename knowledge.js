@@ -404,6 +404,7 @@ const NotebookKnowledge = (() => {
   link('normal','create','把拆表方案建出来','作品与排练分别建表，排练表保存关联作品的编号。');
   link('create','types','选择数据表示','指定列类型之前，先确定要保存整数、文本还是二进制内容。');
   link('types','affinity','区分值和列','存储类别描述一个具体值，亲和性描述列倾向于如何保存输入。');
+  link('create','composite','在建表时指定组合键','建表时在列定义后写 PRIMARY KEY (singer_id, work_id)，让这两列一起标识一行。');
   link('bridge','composite','约束配对唯一','歌手和作品各自能重复，但把两列合成主键就能限制同一对只出现一次。');
   link('primary','composite','多列共同标识','无法用单列区分每行时，可以用多列的组合标识一条记录。');
   link('create','constraints','定义合法输入','建表时确定哪些列必填，哪些列不能重复，例如学生的学号。');
