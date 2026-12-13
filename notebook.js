@@ -166,6 +166,28 @@ const Notebook = (() => {
   function relatedTo(id, edges) {return new Set([id,...edges.filter(e=>e.from===id||e.to===id).map(e=>e.from===id?e.to:e.from)]);}
   const taxonomyMatches=n=>(state.system==='all'||n.taxonomy.system===state.system)&&(state.branch==='all'||n.taxonomy.branch===state.branch);
   const searchText=n=>normalize([n.title,n.description,n.practice?.name,...n.aliases,K.systems[n.taxonomy.system].label,K.systems[n.taxonomy.system].branches[n.taxonomy.branch],n.taxonomy.kind,n.taxonomy.scope].join(' '));
+  function searchConcepts(nodes, query) {
+    const terms=query.trim().split(/\s+/);
+    return nodes.filter(node=>{
+      const text=searchText(node);
+      return terms.every(term=>text.includes(term));
+    });
+  }
+  function focusMatch(query) {
+    const q=normalize(query.trim());
+    if(!q)return;
+    const results=searchConcepts(activeNodes(),q);
+    const match=results.find(n=>n.aliases.some(a=>normalize(a)===q))
+      ||results.find(n=>normalize(n.title).includes(q))
+      ||results.find(n=>normalize(n.description).includes(q))
+      ||results[0];
+    if(!match)return;
+    state.node=match.id;
+    state.treeSystem=match.taxonomy.system;
+    state.treeBranch=match.taxonomy.branch;
+    state.edge=null;
+    if(!taxonomyMatches(match))state.system=state.branch='all';
+  }
   function graphData() {
     const all=activeNodes(), edges=activeEdges(all), q=normalize(state.graphQuery);
     let ids=new Set(all.map(n=>n.id));
@@ -178,7 +200,7 @@ const Notebook = (() => {
       for(const n of focused)for(const id of relatedTo(n.id,edges))family.add(id);
       ids=new Set([...ids].filter(id=>family.has(id)));
     }
-    if(q){const matches=all.filter(n=>searchText(n).includes(q));const searchIds=new Set();for(const n of matches)for(const id of relatedTo(n.id,edges))searchIds.add(id); ids=new Set([...ids].filter(id=>searchIds.has(id)));}
+    if(q){const matches=searchConcepts(all,q);const searchIds=new Set();for(const n of matches)for(const id of relatedTo(n.id,edges))searchIds.add(id); ids=new Set([...ids].filter(id=>searchIds.has(id)));}
     const nodes=all.filter(n=>ids.has(n.id));
     return {nodes,edges:edges.filter(e=>ids.has(e.from)&&ids.has(e.to))};
   }
@@ -315,12 +337,12 @@ const Notebook = (() => {
     const family=all.filter(n=>n.taxonomy.system===systemId&&n.taxonomy.branch===branchId);
     const node=family.find(n=>n.id===state.node)||family[0];
     if(node)state.node=node.id;
-    const query=normalize(state.graphQuery.trim()),results=query?all.filter(n=>searchText(n).includes(query)):[];
+    const query=normalize(state.graphQuery.trim()),results=query?searchConcepts(all,query):[];
     const column=(title,subtitle,body)=>`<section class="nb-tree-column"><header><h3>${title}</h3><p>${subtitle}</p></header><div class="nb-tree-options">${body}</div></section>`;
     const columns=column('体系','先选一个学习领域',systems.map(([id,s])=>`<button type="button" data-nb-tree-system="${id}" aria-pressed="${id===systemId}"><span>${html(s.label)}</span><small>${all.filter(n=>n.taxonomy.system===id).length}</small></button>`).join(''))+
       column('分类',html(system.label)+'里面的分类',branches.map(([id,label])=>`<button type="button" data-nb-tree-branch="${id}" aria-pressed="${id===branchId}"><span>${html(label)}</span><small>${all.filter(n=>n.taxonomy.system===systemId&&n.taxonomy.branch===id).length}</small></button>`).join(''))+
       column('知识点',html(branchTitle)+'包含的知识点',family.map(n=>`<button type="button" data-nb-tree-node="${n.id}" aria-pressed="${n.id===state.node}"><span>${html(n.title)}</span></button>`).join(''));
-    return `${mapViewTabs()}<div class="nb-map-intro"><p>从左往右看：体系 → 分类 → 知识点。</p><div class="nb-map-controls"><input type="search" id="nb-graph-search" placeholder="搜索 JOIN、Moneyball、pytest…" value="${html(state.graphQuery)}" aria-label="搜索知识点"></div></div>${query?`<section class="nb-tree-results" aria-label="知识点搜索结果"><h3>搜索结果 · ${results.length}</h3>${results.map(n=>`<button type="button" data-nb-tree-node="${n.id}"><strong>${html(n.title)}</strong><span>${html(K.systems[n.taxonomy.system].label)} → ${html(K.systems[n.taxonomy.system].branches[n.taxonomy.branch])} → ${html(n.title)}</span></button>`).join('')||'<p>没有匹配的知识点，换个词试试。</p>'}</section>`:''}<div class="nb-tree-path" aria-label="当前知识点的分类路径"><span>${html(system.label)}</span><b>→</b><span>${html(branchTitle)}</span><b>→</b><strong>${html(node?.title||'')}</strong></div><div class="nb-tree-layout"><div class="nb-tree-columns" aria-label="知识分类三栏">${columns}</div><aside class="nb-map-detail" aria-label="知识点说明">${treeDetail(node,all)}</aside></div>`;
+    return `${mapViewTabs()}<div class="nb-map-intro"><p>从左往右看：体系 → 分类 → 知识点。</p><div class="nb-map-controls"><input type="search" id="nb-graph-search" placeholder="搜索 JOIN、Moneyball、pytest…" value="${html(state.graphQuery)}" aria-label="搜索知识点"></div></div>${query?`<section class="nb-tree-results" aria-label="知识点搜索结果"><h3>搜索结果 · ${results.length}</h3>${results.map(n=>`<button type="button" data-nb-tree-node="${n.id}"><strong>${html(n.title)}</strong><span>${html(K.systems[n.taxonomy.system].label)} → ${html(K.systems[n.taxonomy.system].branches[n.taxonomy.branch])} → ${html(n.title)}${n.practice?' · '+html(n.practice.name):''}</span></button>`).join('')||'<p>没有匹配的知识点，换个词试试。</p>'}</section>`:''}<div class="nb-tree-path" aria-label="当前知识点的分类路径"><span>${html(system.label)}</span><b>→</b><span>${html(branchTitle)}</span><b>→</b><strong>${html(node?.title||'')}</strong></div><div class="nb-tree-layout"><div class="nb-tree-columns" aria-label="知识分类三栏">${columns}</div><aside class="nb-map-detail" aria-label="知识点说明">${treeDetail(node,all)}</aside></div>`;
   }
   function mapHTML() {
     if(state.mapView==='grid')return gridHTML();
@@ -424,7 +446,7 @@ const Notebook = (() => {
   document.addEventListener('input',e=>{
     if(e.target.id==='nb-editor'){if(!e.isComposing)input(e.target.value);else{loadDrafts();const key=state.selected;drafts[key]={text:e.target.value,base:drafts[key]?.base??serverText(key),updatedAt:Date.now()};persistDrafts();}return;}
     if(e.target.id==='nb-search'){state.query=e.target.value;render();}
-    if(e.target.id==='nb-graph-search'){state.graphQuery=e.target.value;const q=normalize(state.graphQuery.trim());if(q){const match=activeNodes().find(n=>normalize(n.title)===q||n.aliases.some(a=>normalize(a)===q))||activeNodes().find(n=>normalize(n.title).includes(q));if(match){state.node=match.id;state.treeSystem=match.taxonomy.system;state.treeBranch=match.taxonomy.branch;state.edge=null;if(!taxonomyMatches(match)){state.system='all';state.branch='all';}}}render();}
+    if(e.target.id==='nb-graph-search'){state.graphQuery=e.target.value;focusMatch(state.graphQuery);render();}
   });
   document.addEventListener('compositionend',e=>{if(e.target.id==='nb-editor')input(e.target.value);});
   document.addEventListener('change',e=>{if(e.target.id==='nb-course'){state.course=e.target.value;render();}if(e.target.id==='nb-group'){state.group=e.target.value;state.edge=null;render();}});
