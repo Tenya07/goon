@@ -705,6 +705,7 @@ const SUBJECTS = [
    '<b>但「认车」现在就能学。</b>下面这几块不花时间、也不用考试：车怎么分级、牌子分几档、每家的命名规律、俄罗斯市场现在卖什么。目的是别人聊车的时候你听得懂，以后自己选车时不被销售牵着走。',
    '<b>最后一块是俄语词。</b>在俄罗斯看车、查二手、买保险，用的全是俄语——那张表比记住哪个牌子贵更实用。']},
 ];
+const NAV_SUBJECTS = SUBJECTS.filter(s => !['school', 'classics', 'pop', 'daily'].includes(s.id));
 
 // 抖音分镜 · 一镜一页，提示词可一键复制
 const STORY = {
@@ -1879,7 +1880,7 @@ function render(){
   // 记住正在输入的框和光标位置，重画后放回去
   const ae=document.activeElement; const keep=ae&&ae.id&&ae.id!=='tt-edit'&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd,top:ae.scrollTop}:null;
   const nav=document.getElementById('nav');
-  nav.innerHTML=SUBJECTS.map(s=>{
+  nav.innerHTML=NAV_SUBJECTS.map(s=>{
     const n=['home','circle'].includes(s.id)?'':(bySubj('courses',s.id).length+bySubj('notes',s.id).length)||'';
     return `<button class="${s.id===cur?'on':''}" data-go="${s.id}"><span class="k">${s.k}</span>${esc(s.name)}<span class="cnt">${n}</span></button>`;
   }).join('');
