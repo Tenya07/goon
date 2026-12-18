@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="music-history.css?v=20261213-volume">
 <link rel="stylesheet" href="study-roadmap.css?v=20261119">
 <link rel="stylesheet" href="study-circle.css?v=20261111-profile">
+<link rel="stylesheet" href="driving.css?v=20261218-b1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
 <style>
 :root{
@@ -637,6 +638,8 @@ body.locked .shell{visibility:hidden}
 <script src="circle-content.js?v=20261118-sql"></script>
 <script src="study-circle.js?v=20261118-sql"></script>
 <script src="opera-library.js?v=20261112"></script>
+<script src="driving-course.js?v=20261218-b1"></script>
+<script src="driving.js?v=20261218-b1"></script>
 <script>
 // ---------- 静态内容（来自五年学习表） ----------
 const SUBJECTS = [
@@ -700,10 +703,7 @@ const SUBJECTS = [
    '<b>看的时候记：</b>作家、剧名、大概故事、一首你记得住的咏叹调。',
    '<b>每周仍只进一部。</b>想加哪部，先写在学期歌单后面。不是「每位作家全部歌剧」。']},
  {id:'daily', k:'日', name:'箫 · 字', desc:'各几分钟，不断', plan:['<b>每天各练几分钟，不断。</b>']},
- {id:'driving', k:'车', name:'开车', desc:'毕业后再报名 · 先学会认车', plan:[
-   '<b>报名先空着。</b>大四只看交规，毕业后再报名。不要和雅思、毕业音乐会叠在同一个月。',
-   '<b>但「认车」现在就能学。</b>下面这几块不花时间、也不用考试：车怎么分级、牌子分几档、每家的命名规律、俄罗斯市场现在卖什么。目的是别人聊车的时候你听得懂，以后自己选车时不被销售牵着走。',
-   '<b>最后一块是俄语词。</b>在俄罗斯看车、查二手、买保险，用的全是俄语——那张表比记住哪个牌子贵更实用。']},
+ {id:'driving', k:'车', name:'开车', desc:'莫斯科 B 类驾照 · 交规与路考'},
 ];
 const NAV_SUBJECTS = SUBJECTS.filter(s => !['school', 'classics', 'pop', 'daily'].includes(s.id));
 
@@ -1313,7 +1313,7 @@ const ASK = {
  daily:{ph:'比如「箫这个音吹不准怎么办」「这个字结构怎么写」',
    rules:'她每天练箫和写字，各几分钟。给具体可操作的小练习，不要长篇理论。'},
  driving:{ph:'比如「俄罗斯考驾照要什么材料」',
-   rules:'她打算毕业后在俄罗斯学车。规则若不确定当前细则就明说，让她以交管部门为准。'},
+   rules:'她准备在莫斯科学 B 类小汽车。用中文讲解，附俄语术语和场景例子。区分首次申领与外国驾照换领，现行规定不确定时请说明如何向交管部门核实。'},
 };
 
 // 可翻页的读本：原文 + 白话。没录进来的书，下面仍然显示「先记这几句」
@@ -1845,7 +1845,7 @@ async function ttSave(t){
 
 // ---------- 渲染 ----------
 const initialView=new URLSearchParams(location.search).get('view');
-let cur=['circle','exams','music-history','computer'].includes(initialView)?initialView:'tt', openOp=null, draft={}, editing=null, openLessons={}, openWk=null, openHw=null; // editing = {r,c}
+let cur=['circle','exams','music-history','computer','driving'].includes(initialView)?initialView:'tt', openOp=null, draft={}, editing=null, openLessons={}, openWk=null, openHw=null; // editing = {r,c}
 let askApi=undefined, askState={}, askCtl=null; // askApi: undefined=还在问、null=用不了
 const ASK_ERR={
   not_granted:'你还没让这个页面用 Claude，所以这里暂时问不了。',
@@ -2406,12 +2406,12 @@ function renderSubject(s){
   if(s.id==='politics') extra=renderLenses();
   if(s.id==='mushist') extra=renderHist();
   if(s.id==='poem') extra=renderStory();
-  if(s.id==='driving') extra=renderCars();
   const top = s.id==='computer' ? renderCsWeek() : '';
-  return `${s.id==='computer'?'<div class="nb nb-courses-nav">'+Notebook.tabs()+'</div>':''}<div class="head"><div class="eyebrow">${s.k} · ${esc(s.desc)}</div><h2>${esc(s.name)}</h2></div>
+  const intro=s.id==='driving' ? Driving.render(sess?.email, renderCars) : `${s.id==='computer'?'<div class="nb nb-courses-nav">'+Notebook.tabs()+'</div>':''}<div class="head"><div class="eyebrow">${s.k} · ${esc(s.desc)}</div><h2>${esc(s.name)}</h2></div>
   ${top}${s.id==='computer'?renderCsRoadmap():''}
   <div class="sec"><h3>计划里怎么说</h3><div class="plan">${s.plan.map(p=>`<p>${p}</p>`).join('')}</div></div>
-  ${extra}
+  ${extra}`;
+  return `${intro}
   <div class="grid2">
    <div class="sec"><h3>${s.id==='opera'?'添加歌剧或资源':'课程与资源'} ${s.id==='opera'?'':`<small>${courses.length}</small>`}</h3>
     ${s.id==='opera'?'<p class="ensub">已有作品的录像，选择对应歌剧；新作品不选分区，会直接成为一张歌单卡片。</p>':renderCourseList(s.id,courses,stName)}
