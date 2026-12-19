@@ -58,14 +58,63 @@ const NotebookKnowledge = (() => {
   n('firewall','防火墙','security',T,3,'按网络规则允许或阻止流量；不等于加密，也不保证绝对安全。',['防火墙','firewall'],'#firewall');
   n('variable','变量','python',P,0,'把名称绑定到值，便于在程序中再次使用。',['变量','variable']);
   n('function','函数','python',P,0,'可调用的代码单元，能够接收参数，也可能返回值。',['函数','function','def ']);
-  n('string','字符串 str','python',P,0,'表示文本的数据类型；input() 返回字符串。',['str','字符串','input(']);
-  n('number','数值 int / float','python',P,0,'int 表示整数，float 表示浮点数。用户输入的文本通常需要转换后再运算。',['int(','float(','整数','浮点']);
+  n('string','字符串 str','python',P,0,'用成对的单引号或双引号包住文本。input() 读到的也是字符串。',['str','字符串','input(','""',"''",'引号']);
+  n('number','数值 int / float','python',P,0,'数字直接写，不加引号。3 是整数 int，2.5 是浮点数 float。',['int(','float(','整数','浮点','小数']);
   n('return','return','python',P,0,'结束当前函数调用，并把值交给调用者；不同于 print 在屏幕上输出。',['return']);
   n('condition','条件判断','python',P,1,'根据条件选择执行分支，例如 if、elif、else。',['if ','elif','else','条件']);
-  n('boolean','布尔值 bool','python',P,1,'True 和 False。比较表达式通常产生布尔值。',['bool','True','False','布尔']);
+  n('boolean','布尔值 bool','python',P,1,'直接写 True 或 False，首字母大写，不加引号。比较两个数也能得到布尔值。',['bool','True','False','布尔','真假']);
   n('loop','循环','python',P,2,'重复执行代码，例如 for、while；循环内部也可以调用函数。',['for ','while','循环']);
-  n('list','列表 list','python',P,2,'有顺序的可变容器；索引通常从 0 开始。',['list','列表']);
-  n('dict','字典 dict','python',P,2,'通过键访问值的映射；不等于 JSON 文本。',['dict','字典']);
+  n('list','列表 list','python',P,2,'用中括号 [] 把元素放在一起，用逗号隔开。空列表写成 []。',['list','列表','[]','中括号','方括号','索引']);
+  n('dict','字典 dict','python',P,2,'用大括号 {} 创建字典。键和值之间用冒号，多对之间用逗号。空字典写成 {}。',['dict','字典','{}','大括号','花括号','键值对']);
+
+  // Literal previews belong to the existing concepts, so they follow lecture visibility.
+  const typeExamples = {
+    string: {
+      literal:'"奔跑"', usage:'用 [0] 取第一个字，用 + 拼接文本。',
+      code:`song = "奔跑"
+print(song[0])
+print(song + "！")`,
+      output:'奔\n奔跑！',
+      quiz:'print("12" + "3")', answer:'123', why:'两边都加了引号，+ 会把两段文字拼起来。'
+    },
+    number: {
+      literal:'3 或 2.5', usage:'输入是文本时，先用 int() 或 float() 转成数字再算。',
+      code:`count = int("3")
+price = float("2.5")
+print(count * price)`,
+      output:'7.5',
+      quiz:'print(int("12") + 3)', answer:'15', why:'int("12") 得到整数 12，这次 + 做加法。'
+    },
+    boolean: {
+      literal:'True 或 False', usage:'用 if 判断条件。条件为真时，才执行缩进的代码。',
+      code:`score = 85
+passed = score >= 60
+print(passed)
+if passed:
+    print("通过")`,
+      output:'True\n通过',
+      quiz:'print("False" == False)', answer:'False', why:'左边加了引号，是字符串。右边是布尔值。用 == 比较是否相等。'
+    },
+    list: {
+      literal:'["奔跑", "晴天"]', usage:'按位置取值，第一项用 [0]，最后一项用 [-1]。用 append() 在末尾加一项。',
+      code:`songs = ["奔跑", "晴天"]
+print(songs[0])
+songs.append("稻香")
+print(songs[-1])`,
+      output:'奔跑\n稻香',
+      quiz:'songs = ["奔跑", "晴天"]\nprint(songs[1])', answer:'晴天', why:'位置从 0 开始数，1 对应第二首歌。'
+    },
+    dict: {
+      literal:'{"name": "Ana"}', usage:'取值时把键写在中括号 [] 里。给已有的键赋值会更新它，给新键赋值会新增一项。',
+      code:`singer = {"name": "Ana"}
+print(singer["name"])
+singer["part"] = "Alto"
+print(singer["part"])`,
+      output:'Ana\nAlto',
+      quiz:'group = [{"name": "Ana"}]\nprint(group[0]["name"])', answer:'Ana', why:'先用 [0] 取出列表里的第一个字典，再用 ["name"] 取出名字。'
+    }
+  };
+  for (const node of nodes) if (typeExamples[node.id]) node.example = typeExamples[node.id];
   n('exception','异常','python',P,3,'程序运行中报告异常情况的机制，如 ValueError。',['Exception','ValueError','异常']);
   n('try','try / except','python',P,3,'捕获指定异常，以便处理失败或重新请求输入。',['try:','except']);
   n('library','库 library','python',P,4,'可复用代码的统称，可以由自己或他人编写。Python 有自带的标准库，也可安装第三方库；library 不是 Python 独有的概念。',['library','libraries','liblary','库'],'#libraries');
@@ -159,6 +208,7 @@ const NotebookKnowledge = (() => {
   e('condition','boolean','根据真假分支','条件表达式会被判断为真或假，从而选择执行分支。',P,1);
   e('loop','list','可逐项遍历','for 可以遍历列表，也可以遍历其他可迭代对象。',P,2);
   e('loop','dict','默认遍历键','for 遍历字典时默认得到键；可用键读取值。',P,2);
+  e('list','dict','每一项都可以是','用列表保存一组歌手，每个歌手用一个字典记录。group[0] 选中第一位歌手，group[0]["name"] 读出这位歌手的名字。',P,2);
   e('loop','function','可重复调用','循环体中可以调用函数；函数并不依赖必须先有循环。',P,2);
   e('loop','boolean','while 检查真假','while 会反复检查条件的真假；for 则从可迭代对象取得元素。',P,2);
   e('try','exception','捕获指定异常','except 处理相应异常；应避免把所有错误都无差别吞掉。',P,3);
