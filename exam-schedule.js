@@ -16,6 +16,7 @@ const VocalExamSchedule = (() => {
   const room = number => `${number} 教室 · кл. ${number}`;
   const entries = [
     ['2026-12-29', '10:00', 'solfege', [[room(95), 'Нуруллоева О. Н.'], [room('1-а'), 'Сусидко И. П., Боронова Г. С.']], {groupLabel: '仅供参考'}],
+    ['2026-12-30', '11:00', 'history', [['36 教室 · каб. 36']], {endTime: '13:00', personal: true}],
     ['2027-01-12', '16:00', 'chamber', [[smallHall, agin]]],
     ['2027-01-13', '13:00', 'solo', [[hall, agin]]],
     ['2027-01-14', '13:00', 'solo', [[hall, agin]]],
@@ -40,20 +41,23 @@ const VocalExamSchedule = (() => {
   }
   const dateNames = new Intl.DateTimeFormat('zh-CN', {weekday: 'long', timeZone: 'Europe/Moscow'});
 
-  function sessionHTML(date, [time, subject, venues, {note, groupLabel = '按组'} = {}]) {
+  function sessionHTML(date, [time, subject, venues, {note, groupLabel = '按组', endTime, personal} = {}]) {
     const [name, russian] = subjects[subject];
+    const clock = value => `<time datetime="${date}T${value}:00+03:00">${value}</time>`;
     const exam = subject === 'solo';
+    const badge = personal ? '<span class="ves-group">个人安排</span>'
+      : `<span class="ves-type ${exam ? 'ves-exam' : ''}">${exam ? '考试' : '考查'}</span>`;
     const grouped = ['solo', 'chamber', 'solfege'].includes(subject);
     const highlighted = nearlyPassed.get(date) === subject;
     const locations = venues.map(([place, staff]) =>
       `<div class="ves-venue"><strong>${place}</strong>${staff ? `<span lang="ru">${staff}</span>` : ''}</div>`).join('');
     return `<li class="ves-session${highlighted ? ' ves-nearly-passed' : ''}" data-exam-subject="${subject}"${highlighted ? ' title="差不多过了"' : ''}>
-      <time class="ves-clock" datetime="${date}T${time}:00+03:00">${time}</time>
+      <div class="ves-clock">${clock(time)}${endTime ? `<span class="ves-end">至 ${clock(endTime)}</span>` : ''}</div>
       <div class="ves-subject"><strong>${name}</strong><span lang="ru">${russian}</span>
         ${subject === 'music' ? '<a class="ves-review-link" href="?view=music-history" data-go="music-history">打开音乐史复习</a>' : ''}
       </div>
       <div class="ves-locations">${locations}${note ? `<span class="ves-personal-note">${note}</span>` : ''}</div>
-      <div class="ves-types"><span class="ves-type ${exam ? 'ves-exam' : ''}">${exam ? '考试' : '考查'}</span>${grouped ? `<span class="ves-group">${groupLabel}</span>` : ''}</div>
+      <div class="ves-types">${badge}${grouped ? `<span class="ves-group">${groupLabel}</span>` : ''}</div>
     </li>`;
   }
 

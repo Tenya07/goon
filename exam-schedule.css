@@ -22,6 +22,7 @@
 .ves-day-nearly-passed .ves-date{padding-left:10px}
 .ves-nearly-passed .ves-subject strong,.ves-day-nearly-passed .ves-date strong{color:#245637}
 .ves-clock{font-weight:720;font-size:15px;letter-spacing:.015em;font-variant-numeric:tabular-nums;color:#354969}
+.ves-end{display:block;white-space:nowrap;font-size:12px;font-weight:600;letter-spacing:0}
 .ves-subject,.ves-venue{display:grid;gap:2px;min-width:0}
 .ves-subject span,.ves-venue span{color:var(--ves-muted);font-size:12px;overflow-wrap:anywhere}
 .ves-venue strong{font-size:12px;font-weight:600}
