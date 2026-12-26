@@ -1,6 +1,7 @@
 /* Uses the existing syllabus/notes documents. No migration and no note content
    in the public source. Drafts are account-scoped and never sent to an AI API. */
 const Notebook = (() => {
+  const rank=typeof StudyRank!=='undefined'?StudyRank:null;
   const K = NotebookKnowledge;
   const O = typeof NotebookOfficialNotes==='undefined'?{}:NotebookOfficialNotes;
   const state = {mode:'notes', selected:'y1-cs50t:4', noteSource:'mine', editing:false, query:'', course:'all', group:'all', system:'all', branch:'all', node:'html', edge:null, graphQuery:'', mapView:'grid',flowScope:'near',treeSystem:'python',treeBranch:'basics'};
@@ -26,7 +27,8 @@ const Notebook = (() => {
     noteListScroll=null; focusedListNote=null;
     try { drafts=JSON.parse(localStorage.getItem(key)||'{}'); } catch(_) {}
     Object.assign(state,{mode:'notes',selected:'y1-cs50t:4',noteSource:'mine',editing:false,query:'',course:'all',node:'html',edge:null,group:'all',system:'all',branch:'all',graphQuery:'',mapView:'grid',flowScope:'near',treeSystem:'python',treeBranch:'basics'});
-    try {const view=JSON.parse(localStorage.getItem(key+':view')||'{}');if(['notes','map','courses'].includes(view.mode))state.mode=view.mode;if(typeof view.selected==='string')state.selected=view.selected;}catch(_){}
+    try {const view=JSON.parse(localStorage.getItem(key+':view')||'{}');if((['notes','map','courses'].includes(view.mode)||(rank&&view.mode==='rank')))state.mode=view.mode;if(typeof view.selected==='string')state.selected=view.selected;}catch(_){}
+    if(rank&&params?.get('view')==='computer'&&params.get('tab')==='rank')state.mode='rank';
     if(requestedConcept) state.mode='map';
   }
   function persistView(){if(!accountKey)return;try{localStorage.setItem(accountKey+':view',JSON.stringify({mode:state.mode,selected:state.selected}));}catch(_) {}}
@@ -80,7 +82,7 @@ const Notebook = (() => {
     return [...unique.values()].map(r=>`<a class="nb-source" href="${html(r.url)}" target="_blank" rel="noopener">↗ ${html(r.label||sourceTitle(r))}</a>`).join('');
   }
   function tabs() {
-    return `<div class="nb-tabs" aria-label="学习空间">${[['notes','笔记'],['map','知识网'],['courses','课程与进度']].map(([id,name])=>`<button type="button" data-nb-mode="${id}" class="${state.mode===id?'on':''}" aria-pressed="${state.mode===id}">${name}</button>`).join('')}</div>`;
+    return `<div class="nb-tabs" aria-label="学习空间">${[['notes','笔记'],['map','知识网'],['courses','课程与进度'],...(rank?[['rank',rank.tab()]]:[])].map(([id,name])=>`<button type="button" data-nb-mode="${id}" class="${state.mode===id?'on':''}" aria-pressed="${state.mode===id}">${name}</button>`).join('')}</div>`;
   }
   function header() {
     const all=records(), lessons=all.filter(r=>r.seen).length, written=all.filter(r=>textFor(r).trim()).length;
@@ -165,7 +167,7 @@ const Notebook = (() => {
     const tools=readOfficial?`<div class="nb-sheet-tools"><span class="nb-save">官方英文正文 · 只读阅读副本</span><a class="nb-plain" href="${html(official.source)}" target="_blank" rel="noopener">打开官方原文 ↗</a></div>`:`<div class="nb-sheet-tools"><div class="nb-segment"><button type="button" data-nb-edit="read" class="${!state.editing?'on':''}" aria-pressed="${!state.editing}">阅读</button><button type="button" data-nb-edit="write" class="${state.editing?'on':''}" aria-pressed="${state.editing}">编辑</button></div><div><span class="nb-save ${['failed','conflict','quota'].includes(status)?'bad':''}" role="status" id="nb-save-status">${html(saveLabel(r.key))}</span> <button type="button" class="nb-plain" data-nb-save>保存</button></div></div>`;
     const mine=state.editing?`<div class="nb-write"><textarea id="nb-editor" aria-label="笔记正文" placeholder="写下课上学到的内容。支持原样代码、Markdown 标题和代码块。" spellcheck="false">${html(text)}</textarea></div>`:`<div class="nb-reader">${text?renderText(text):'<div class="nb-empty-note"><b>留一点自己的理解。</b><span>这一讲还没有笔记。课上讲过的知识仍会出现在知识网里。</span><button class="nb-chip" type="button" data-nb-edit="write">开始写笔记</button></div>'}</div>`;
     const body=readOfficial?`<iframe id="nb-official-frame" class="nb-official-frame" data-note-key="${html(r.key)}" src="${html(official.file)}" title="官方笔记 · ${html(official.title)}" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe><footer class="nb-sheet-foot"><span>来源：CS50 · Harvard University · <a href="${html(official.license)}" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></span><span>阅读副本 ${html(official.retrieved)}${official.images?' · 插图需联网载入':''}</span></footer>`:`${mine}<footer class="nb-sheet-foot"><span id="nb-word-count">${text.length.toLocaleString()} 字符</span><span>${state.editing?'编辑时自动保存草稿 · Ctrl / ⌘ + S 保存':'代码与 HTML 均按原文显示'}</span></footer>`;
-    return `<div class="nb-layout">${listHTML()}<article class="nb-sheet" aria-label="当前笔记"><header class="nb-sheet-head"><div class="nb-breadcrumb">${html(r.courseName)}</div><h3>${html(r.title)}</h3>${sourceTabs}${tools}${isLesson?`<div class="nb-progress"><label><input type="checkbox" data-wkwatch="${html(r.key)}" ${r.seen?'checked':''}>讲座已看</label><label><input type="checkbox" data-wkdone="${html(r.key)}" ${sylDone(r.course)[r.index]?'checked':''}>作业已完成</label></div>`:''}</header>${status==='conflict'&&!readOfficial?'<div class="nb-warning">这篇笔记在另一处更新过。这里保留了你的草稿，没有覆盖另一份内容。<br><button class="nb-plain" data-nb-copy>复制我的草稿</button><button class="nb-plain" data-nb-duplicate>将草稿另存为独立笔记</button></div>':''}${body}${isLesson?`<div class="nb-context"><details><summary>本讲提纲 · ${html(r.week.en||'')}</summary>${r.week.goal?`<p>${html(r.week.goal)}</p>`:''}<ul>${(r.week.learn||[]).map(t=>`<li>${html(t)}</li>`).join('')}</ul></details>${concepts.length?`<div class="nb-chips">${concepts.map(n=>`<button class="nb-chip" type="button" data-nb-concept="${n.id}">${html(n.title)} ↗</button>`).join('')}</div><span class="nb-save">课上讲过不等于已经掌握。点击知识点，在网里查看关系。</span>`:'<p class="nb-save">本讲的知识关系尚未核对，不自动猜测连线。</p>'}</div>`:''}</article></div>`;
+    return `<div class="nb-layout">${listHTML()}<article class="nb-sheet" aria-label="当前笔记"><header class="nb-sheet-head"><div class="nb-breadcrumb">${html(r.courseName)}</div><h3>${html(r.title)}</h3>${sourceTabs}${tools}${isLesson?`<div class="nb-progress"><label><input type="checkbox" data-wkwatch="${html(r.key)}" ${r.seen?'checked':''}>讲座已看</label><label><input type="checkbox" data-wkdone="${html(r.key)}" ${sylDone(r.course)[r.index]?'checked':''}>作业已完成</label>${rank?.lessonButton(r.key)||''}</div>`:''}</header>${status==='conflict'&&!readOfficial?'<div class="nb-warning">这篇笔记在另一处更新过。这里保留了你的草稿，没有覆盖另一份内容。<br><button class="nb-plain" data-nb-copy>复制我的草稿</button><button class="nb-plain" data-nb-duplicate>将草稿另存为独立笔记</button></div>':''}${body}${isLesson?`<div class="nb-context"><details><summary>本讲提纲 · ${html(r.week.en||'')}</summary>${r.week.goal?`<p>${html(r.week.goal)}</p>`:''}<ul>${(r.week.learn||[]).map(t=>`<li>${html(t)}</li>`).join('')}</ul></details>${concepts.length?`<div class="nb-chips">${concepts.map(n=>`<button class="nb-chip" type="button" data-nb-concept="${n.id}">${html(n.title)} ↗</button>`).join('')}</div><span class="nb-save">课上讲过不等于已经掌握。点击知识点，在网里查看关系。</span>`:'<p class="nb-save">本讲的知识关系尚未核对，不自动猜测连线。</p>'}</div>`:''}</article></div>`;
   }
   function relatedTo(id, edges) {return new Set([id,...edges.filter(e=>e.from===id||e.to===id).map(e=>e.from===id?e.to:e.from)]);}
   const taxonomyMatches=n=>(state.system==='all'||n.taxonomy.system===state.system)&&(state.branch==='all'||n.taxonomy.branch===state.branch);
@@ -393,7 +395,7 @@ const Notebook = (() => {
         requestedConcept=null;
       }
     }
-    return `<div class="nb">${header()}${state.mode==='map'?mapHTML():noteHTML()}</div>`;
+    return `<div class="nb">${header()}${state.mode==='rank'&&rank?rank.panel():state.mode==='map'?mapHTML():noteHTML()}</div>`;
   }
   function updateStatus() {
     const el=document.getElementById('nb-save-status');if(!el)return;
@@ -448,6 +450,13 @@ const Notebook = (() => {
     setTimeout(()=>{button.textContent='复制代码';},2400);
   }
   function handleClick(e) {
+    const review=e.target.closest('[data-sr-review]');
+    if(rank&&review?.dataset.srReview){
+      rank.start(review.dataset.srReview);setMode('rank');
+      document.querySelector('.sr-quiz')?.scrollIntoView({block:'nearest'});
+      return true;
+    }
+    if(state.mode==='rank'&&rank?.handleClick(e))return true;
     const example=e.target.closest('[data-nb-copy-example]');
     if(example){copyExample(example);return true;}
     const target=e.target.closest('[data-nb-mode],[data-nb-note],[data-nb-edit],[data-nb-save],[data-nb-new],[data-nb-node],[data-nb-edge],[data-nb-concept],[data-nb-flow-scope],[data-nb-copy],[data-nb-duplicate],[data-nb-system],[data-nb-tax-node],[data-nb-source],[data-nb-official],[data-nb-map-view],[data-nb-tree-system],[data-nb-tree-branch],[data-nb-tree-node]');

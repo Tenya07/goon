@@ -1,6 +1,7 @@
 <!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b12"><style>[hidden]{display:none!important}</style>
 <title>五年学习本</title>
 <link rel="stylesheet" href="notebook.css?v=py-types-1">
+<link rel="stylesheet" href="study-rank.css?v=rank1">
 <link rel="stylesheet" href="exam-schedule.css?v=20261221-revision">
 <link rel="stylesheet" href="music-history.css?v=20261213-volume">
 <link rel="stylesheet" href="study-roadmap.css?v=20261119">
@@ -630,7 +631,8 @@ body.locked .shell{visibility:hidden}
 <script src="knowledge.js?v=py-types-1"></script>
 <script src="official-notes.js?v=cs50-all-1"></script>
 <script src="graph-flow.js?v=20261130-flow-chart"></script>
-<script src="notebook.js?v=cs50-all-1"></script>
+<script src="study-rank.js?v=rank1"></script>
+<script src="notebook.js?v=rank1"></script>
 <script src="exam-schedule.js?v=20261221-revision"></script>
 <script src="music-history-data.js?v=20261213-full"></script>
 <script src="music-history-audio.js?v=20261213-full"></script>
@@ -1665,7 +1667,7 @@ const CARS = {
 };
 
 // ---------- 存储：db 优先，没有就 localStorage ----------
-let db=null, mem={courses:{},notes:{},operas:{},words:{},classics:{},syllabus:{},hw:{},hist:{},shots:{},enwords:{},enlearn:{},plans:{},circle:{},timetable:null};
+let db=null, mem={courses:{},notes:{},operas:{},words:{},classics:{},syllabus:{},hw:{},hist:{},shots:{},enwords:{},enlearn:{},plans:{},circle:{},studyRank:{},timetable:null};
 const LS='study-notebook-v1';
 try{const s=localStorage.getItem(LS); if(s) mem=Object.assign(mem,JSON.parse(s));}catch(e){}
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify(mem))}catch(e){}}
@@ -1825,7 +1827,7 @@ function connect(){
   const el=document.getElementById('sync');
   askApi=null;                      // 网站版没有「问 Claude」
   db=makeSupaDb(); el.textContent='连接数据库…';
-  for(const col of ['courses','notes','operas','words','classics','syllabus','hw','hist','shots','enwords','enlearn','plans','circle']){
+  for(const col of ['courses','notes','operas','words','classics','syllabus','hw','hist','shots','enwords','enlearn','plans','circle','studyRank']){
     db.collection(col).onSnapshot(snap=>{ const o={}; snap.docs.forEach(x=>{o[x.id]=x.data()}); mem[col]=o; lsSave(); render(); },e=>{});
   }
   db.doc('timetable/main').onSnapshot(snap=>{ if(snap.exists){mem.timetable=snap.data(); lsSave(); if(!editing) render();} },e=>{});
@@ -2331,7 +2333,7 @@ function renderCsWeek(){
 }
 
 // ── 备份 / 搬家 ──
-const BACKUP_COLS=['courses','notes','operas','words','classics','syllabus','hw','hist','shots','enwords','enlearn','plans','circle'];
+const BACKUP_COLS=['courses','notes','operas','words','classics','syllabus','hw','hist','shots','enwords','enlearn','plans','circle','studyRank'];
 function dumpAll(){
   const o={_app:'五年学习本',_at:now(),timetable:mem.timetable||null};
   for(const c of BACKUP_COLS) o[c]=mem[c]||{};
@@ -2538,6 +2540,11 @@ function courseItem(id,c,stName,showArea){
       ${syl?renderSylBtn(id,syl):''}</div>
     <button class="x" data-del="courses:${id}" title="删除">×</button></div>`;
   return syl&&openOp===id ? `<div class="hassyl">${item}${renderSyl(id,syl)}</div>` : item;
+}
+function saveLessonProgress(id,patch,label){
+  const previous=typeof StudyRank!=='undefined'&&StudyRank.stats();
+  store.set('syllabus',id,patch);
+  if(previous) StudyRank.reward(previous,label);
 }
 function sylDone(id){ return ((mem.syllabus[id]||{}).done)||{}; }
 function sylNotes(id){ return ((mem.syllabus[id]||{}).notes)||{}; }
@@ -3068,12 +3075,12 @@ document.addEventListener('click',async e=>{
     openWk=openWk===k?null:k;render();return;}
   const ww=e.target.closest('[data-wkwatch]'); if(ww){e.stopPropagation();const [id,i]=ww.dataset.wkwatch.split(':');
     const w=Object.assign({},sylWatch(id)); if(ww.checked) w[i]=true; else delete w[i];
-    store.set('syllabus',id,{watched:w}); return;}
+    saveLessonProgress(id,{watched:w},'看完讲座'); return;}
   const wd=e.target.closest('[data-wkdone]'); if(wd){e.stopPropagation();const [id,i]=wd.dataset.wkdone.split(':');
     const d=Object.assign({},sylDone(id)); if(wd.checked) d[i]=true; else delete d[i];
     const patch={done:d};
     if(wd.checked){ const w=Object.assign({},sylWatch(id)); if(!w[i]){ w[i]=true; patch.watched=w; } }  // 作业过了，讲座当然也看了
-    store.set('syllabus',id,patch); return;}
+    saveLessonProgress(id,patch,'完成作业'); return;}
   const sh=e.target.closest('[data-shot]'); if(sh){const i=Math.min(Math.max(Number(sh.dataset.shot),0),STORY.shots.length-1);
     store.set('shots',STORY.id,Object.assign({},mem.shots[STORY.id]||{},{p:i})); return;}
   const sd=e.target.closest('[data-shotdone]'); if(sd){e.stopPropagation();const i=sd.dataset.shotdone;
