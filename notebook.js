@@ -128,7 +128,11 @@ const Notebook = (() => {
       <option value="${html(id)}" ${id===state.course?'selected':''}>${html(lessons[0].courseName)}</option>`).join('');
     const sections=groups.map(([id, lessons])=>{
       if(state.course!=='all'&&state.course!==id) return '';
-      const matches=lessons.filter(lesson=>!query||normalize(lesson.title+' '+lesson.courseName+' '+textFor(lesson)).includes(query));
+      const matches=lessons.filter(lesson=>{
+        if(!query)return true;
+        const official=O[lesson.key];
+        return normalize([lesson.title,lesson.courseName,textFor(lesson),official?.title,...(official?.headings||[])].join(' ')).includes(query);
+      });
       if(!matches.length) return '';
       const title=lessons[0].courseName.split(' · ')[0];
       return `<div class="nb-list-heading">${html(title)}</div>${matches.map(r=>{
@@ -143,7 +147,7 @@ const Notebook = (() => {
     const viewKey=html(JSON.stringify([state.course,state.query]));
     return `<aside id="nb-note-list" class="nb-list" data-view-key="${viewKey}" aria-label="笔记目录">
       <label class="nb-list-heading" for="nb-search">找一篇笔记</label>
-      <input id="nb-search" type="search" placeholder="搜索笔记和课程…" value="${html(state.query)}">
+      <input id="nb-search" type="search" placeholder="搜索笔记、课程和讲义章节…" value="${html(state.query)}">
       <select id="nb-course" class="nb-filter" aria-label="筛选笔记课程"><option value="all">全部课程</option>${options}</select>
       ${sections||'<div class="nb-no-results">没有匹配的笔记。试试另一关键词。</div>'}
       <button type="button" class="nb-new" data-nb-new>＋ 新建独立笔记</button>
@@ -156,7 +160,7 @@ const Notebook = (() => {
     const r=current(); if(!r)return '<div class="nb-map-empty">还没有课程。去「课程与进度」添加一门。</div>';
     state.selected=r.key;
     const text=textFor(r), concepts=conceptsFor(r), status=statuses[r.key], isLesson=r.index!==null;
-    const official=r.seen?O[r.key]:null,readOfficial=!!(official&&state.noteSource==='official');
+    const official=O[r.key],readOfficial=!!(official&&state.noteSource==='official');
     const sourceTabs=official?`<div class="nb-note-sources" aria-label="笔记来源"><button type="button" data-nb-source="mine" aria-pressed="${!readOfficial}">我的笔记</button><button type="button" data-nb-source="official" aria-pressed="${readOfficial}">官方笔记 <small>English</small></button></div>`:'';
     const tools=readOfficial?`<div class="nb-sheet-tools"><span class="nb-save">官方英文正文 · 只读阅读副本</span><a class="nb-plain" href="${html(official.source)}" target="_blank" rel="noopener">打开官方原文 ↗</a></div>`:`<div class="nb-sheet-tools"><div class="nb-segment"><button type="button" data-nb-edit="read" class="${!state.editing?'on':''}" aria-pressed="${!state.editing}">阅读</button><button type="button" data-nb-edit="write" class="${state.editing?'on':''}" aria-pressed="${state.editing}">编辑</button></div><div><span class="nb-save ${['failed','conflict','quota'].includes(status)?'bad':''}" role="status" id="nb-save-status">${html(saveLabel(r.key))}</span> <button type="button" class="nb-plain" data-nb-save>保存</button></div></div>`;
     const mine=state.editing?`<div class="nb-write"><textarea id="nb-editor" aria-label="笔记正文" placeholder="写下课上学到的内容。支持原样代码、Markdown 标题和代码块。" spellcheck="false">${html(text)}</textarea></div>`:`<div class="nb-reader">${text?renderText(text):'<div class="nb-empty-note"><b>留一点自己的理解。</b><span>这一讲还没有笔记。课上讲过的知识仍会出现在知识网里。</span><button class="nb-chip" type="button" data-nb-edit="write">开始写笔记</button></div>'}</div>`;
@@ -313,7 +317,7 @@ const Notebook = (() => {
       ${week.learn?.length?`<ul aria-label="课程提纲">${week.learn.map(t=>`<li>${html(t)}</li>`).join('')}</ul>`:''}
       ${concepts.length?`<div class="nb-chips" aria-label="知识点分类">${concepts.map(n=>`<button class="nb-chip" type="button" data-nb-concept="${html(n.id)}">${html(n.title)} ↗</button>`).join('')}</div>`:''}
       <div class="nb-grid-actions"><button class="nb-plain" type="button" data-nb-note="${html(key)}">${seen?'我的笔记':'打开本讲'} ↗</button>
-      ${seen&&O[key]?`<button class="nb-plain" type="button" data-nb-official="${html(key)}">官方笔记 ↗</button>`:''}</div></div></details>`;
+      ${O[key]?`<button class="nb-plain" type="button" data-nb-official="${html(key)}">官方笔记 ↗</button>`:''}</div></div></details>`;
   }
   function gridHTML() {
     const tracks=gridTracks.filter(track=>mem.courses[track.id]&&SYLLABI[track.id]).map(track=>{
@@ -470,7 +474,10 @@ const Notebook = (() => {
     if(d.nbSystem){state.system=d.nbSystem;state.branch=d.nbBranch||'all';state.group='all';state.graphQuery='';state.edge=null;const family=activeNodes().filter(taxonomyMatches);if(!family.some(n=>n.id===state.node))state.node=family[0]?.id||null;render();return true;}
     if(d.nbTaxNode){state.node=d.nbTaxNode;state.edge=null;state.graphQuery='';render();return true;}
     if(d.nbMode){setMode(d.nbMode);return true;}
-    if(d.nbNote){select(d.nbNote);return true;}
+    if(d.nbNote){
+      const keepReading=state.mode==='notes'&&state.noteSource==='official'&&O[d.nbNote];
+      select(d.nbNote,keepReading?'official':'mine');return true;
+    }
     if(d.nbEdit){if(d.nbEdit==='read')save();state.noteSource='mine';state.editing=d.nbEdit==='write';render();if(state.editing)focusEditor();return true;}
     if('nbSave'in d){save();return true;}
     if('nbNew'in d){save();const id=uid(),key=`note:${id}`;mem.notes[id]={subject:'computer',text:'',createdAt:now()};lsSave();state.selected=key;state.editing=true;state.mode='notes';render();focusEditor();return true;}
