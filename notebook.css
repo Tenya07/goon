@@ -138,3 +138,23 @@
 .nb-type-output pre,.nb-type-guide details pre{color:#f6d49a;margin:2px 0}
 .nb-type-guide summary{color:var(--nb-green);cursor:pointer;font-size:12px;padding:8px 0}
 .nb-type-guide details p{font-size:12px}
+
+/* Week 2 practice shortcuts and runnable SQLite examples. */
+.nb-sql-cases{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:-3px 0 16px;font-size:12px;color:#9fb8ce}
+.nb-sql-cases span{margin-right:5px}
+.nb-sql-cases button{font-size:12px;padding:6px 11px;border-radius:6px;color:#b4dcd7;background:#10202f;border:1px solid #304c61}
+.nb-sql-cases button:is(:hover,[aria-pressed=true]){background:#193d43;border-color:#5eaaa5;color:#e5fffb}
+.nb-tree-options button:has(.nb-type-literal){flex-wrap:wrap;gap:4px 8px}
+.nb-tree-options .nb-type-literal{min-width:0;overflow-wrap:anywhere}
+.nb-map-detail:has(.nb-sql-guide){scroll-margin-top:12px}
+.nb-sql-guide .nb-sql-syntax{display:block;margin:5px 0 7px;color:#cdf7ee;font-size:14px;overflow-wrap:anywhere}
+.nb-sql-guide figure .nb-sql-toggle{background:none;color:#97b9d2;border:0;font-size:11px;display:block;text-align:left;padding:10px 13px 0;width:100%}
+.nb-sql-toggle::before{content:"▸ ";color:#87cec5}
+.nb-sql-toggle[aria-expanded=true]::before{content:"▾ "}
+.nb-sql-guide figure code span{color:#9ebbd1}
+.nb-sql-guide .nb-sql-errors{border-left:2px solid #deaa69;background:#192536;margin-top:12px;padding:2px 11px;border-radius:0 6px 6px 0}
+.nb-sql-guide .nb-sql-errors summary{color:#f5cd91}
+.nb-sql-errors section{margin:4px 0 12px}
+.nb-sql-errors strong{font-size:12px;color:#ffb59c}
+.nb-sql-errors section:last-child strong{color:#8ce6d2}
+.nb-sql-guide .nb-sql-errors pre{color:#e2e9f2;font-size:12px;border:1px solid #304159;border-radius:5px;padding:7px 9px;background:#0a1322;margin:5px 0}

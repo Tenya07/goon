@@ -330,7 +330,8 @@ print(singer["part"])`,
   // A concept belongs to one branch. Its lecture controls visibility.
   const practice = {
     cyberchase: [0, 'Cyberchase'], views: [0, '36 Views'], players: [0, 'Players'],
-    packages: [1, 'Packages, Please'], dese: [1, 'DESE'], moneyball: [1, 'Moneyball']
+    packages: [1, 'Packages, Please'], dese: [1, 'DESE'], moneyball: [1, 'Moneyball'],
+    atl: [2, 'ATL'], connect: [2, 'Happy to Connect'], donuts: [2, 'Union Square Donuts']
   };
   const sqlNodes = new Map();
   function sql(week, branch, slug, anchor, title, kind, description, aliases=[], task='') {
@@ -380,15 +381,15 @@ print(singer["part"])`,
   sql(1,'groups','having','groups','HAVING 筛组','聚合后的条件','WHERE 决定哪些评分参与统计，HAVING 决定统计后保留哪些书。例如先按书分组求平均分，再保留平均分高于 4 的书。',['HAVING','组过滤','分组筛选','для групп']);
   sql(1,'groups','ratio','groups','比率与除零','计算列','算每次安打的成本前先排除安打为 0 的记录。在 SQLite 中，两个整数相除会截去小数部分。需要小数时，可先把分子乘以 1.0。',['除法','除零','整数除法','dollars per hit','salary','安打'],'moneyball');
 
-  sql(2,'design','schema','creating-a-database-schema','表结构 Schema','数据库结构','先确定每张表的一行代表什么，再定列、主键和引用关系。在 SQLite 命令行用 .schema 查看已有的建表语句。',['schema','.schema','表结构','设计数据库','схема']);
-  sql(2,'design','normal','normalizing','规范化','减少冗余','每次排练都抄一遍曲名和作曲家，改名时就要改很多行。把作品单独存表，排练记录只引用作品 ID，修改就有了明确的位置。',['normalize','normalization','normalizing','规范化','нормализация']);
-  sql(2,'design','create','create-table','CREATE TABLE','建表语句','把设计写成表名、列定义和约束。例如作品表用一个整数 ID 作主键，另设一列 TEXT 存曲名。建表后可以用 .schema 核对。',['建表','创建表','создание таблицы']);
-  sql(2,'design','types','data-types-and-storage-classes','SQLite 存储类别','值的实际存储方式','SQLite 的五种存储类别是 NULL、INTEGER、REAL、TEXT、BLOB。作品编号可用整数，标题用文本，音频二进制内容可用 BLOB。',['storage classes','数据类型','integer','real','text','blob','типы данных']);
-  sql(2,'design','affinity','type-affinities','类型亲和性','列的类型偏好','在普通的 SQLite 表里，列声明会影响写入时的类型转换。例如有数字亲和性的列可能把字符串 42 存成整数。电话号码需要保留前导零时可用 TEXT。',['type affinity','类型倾向','NUMERIC','亲和性']);
-  sql(2,'rules','composite','table-constraints','复合主键','表级约束','同一位歌手能唱多部作品，同一部作品也有多位歌手。若每对歌手与作品只允许记录一次，可以把两个 ID 一起作为主键。',['联合主键','composite key','表约束']);
-  sql(2,'rules','constraints','column-constraints','NOT NULL 与 UNIQUE','非空与唯一约束','NOT NULL 要求不能缺值。UNIQUE 限制重复值，在 SQLite 里仍允许多个 NULL。若学号必填且不能重复，要同时表达两个要求。',['UNIQUE','NOT NULL','非空','唯一','列约束','constraints']);
-  sql(2,'rules','check','column-constraints','CHECK 与 DEFAULT','范围约束与默认值','CHECK 可以限定评分在 1 到 5 之间。若评分必填，还需要 NOT NULL。DEFAULT 在插入时没有指定这一列的情况下提供默认值。',['CHECK','DEFAULT','检查约束','默认值']);
-  sql(2,'rules','alter','altering-tables','ALTER 与 DROP','结构变更','ALTER TABLE 可以重命名表或增减列。DROP TABLE 会移除整张表及其数据。改结构前先核对表名和依赖。',['ALTER TABLE','DROP TABLE','改表','删表','RENAME']);
+  sql(2,'design','schema','creating-a-database-schema','表结构 Schema','数据库结构','先确定每张表的一行代表什么，再定列、主键和引用关系。在 SQLite 命令行用 .schema 查看已有的建表语句。',['schema','.schema','表结构','设计数据库','схема'],'atl');
+  sql(2,'design','normal','normalizing','规范化','减少冗余','每次排练都抄一遍曲名和作曲家，改名时就要改很多行。把作品单独存表，排练记录只引用作品 ID，修改就有了明确的位置。',['normalize','normalization','normalizing','规范化','нормализация'],'donuts');
+  sql(2,'design','create','create-table','CREATE TABLE','建表语句','把设计写成表名、列定义和约束。例如作品表用一个整数 ID 作主键，另设一列 TEXT 存曲名。建表后可以用 .schema 核对。',['建表','创建表','создание таблицы','错例','逗号','建表顺序','syntax error','登机区'],'atl');
+  sql(2,'design','types','data-types-and-storage-classes','SQLite 存储类别','值的实际存储方式','SQLite 的五种存储类别是 NULL、INTEGER、REAL、TEXT、BLOB。作品编号可用整数，标题用文本，音频二进制内容可用 BLOB。',['storage classes','数据类型','integer','real','text','blob','типы данных'],'donuts');
+  sql(2,'design','affinity','type-affinities','类型亲和性','列的类型偏好','在普通的 SQLite 表里，列声明会影响写入时的类型转换。例如有数字亲和性的列可能把字符串 42 存成整数。电话号码需要保留前导零时可用 TEXT。',['type affinity','类型倾向','NUMERIC','亲和性'],'connect');
+  sql(2,'rules','composite','table-constraints','复合主键','表级约束','同一位歌手能唱多部作品，同一部作品也有多位歌手。若每对歌手与作品只允许记录一次，可以把两个 ID 一起作为主键。',['联合主键','composite key','表约束','好友关系','双向好友'],'connect');
+  sql(2,'rules','constraints','column-constraints','NOT NULL 与 UNIQUE','非空与唯一约束','NOT NULL 要求不能缺值。UNIQUE 限制重复值，在 SQLite 里仍允许多个 NULL。若学号必填且不能重复，要同时表达两个要求。',['UNIQUE','NOT NULL','非空','唯一','列约束','constraints'],'connect');
+  sql(2,'rules','check','column-constraints','CHECK 与 DEFAULT','范围约束与默认值','CHECK 可以限定评分在 1 到 5 之间。若评分必填，还需要 NOT NULL。DEFAULT 在插入时没有指定这一列的情况下提供默认值。',['CHECK','DEFAULT','检查约束','默认值','甜甜圈','订单数量'],'donuts');
+  sql(2,'rules','alter','altering-tables','ALTER 与 DROP','结构变更','ALTER TABLE 可以重命名表或增减列。DROP TABLE 会移除整张表及其数据。改结构前先核对表名和依赖。',['ALTER TABLE','DROP TABLE','改表','删表','RENAME'],'atl');
 
   // Each connection is explained at the point where both ideas can be used.
   function link(from,to,label,explanation) {

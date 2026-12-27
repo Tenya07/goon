@@ -171,13 +171,18 @@ const Notebook = (() => {
   }
   function relatedTo(id, edges) {return new Set([id,...edges.filter(e=>e.from===id||e.to===id).map(e=>e.from===id?e.to:e.from)]);}
   const taxonomyMatches=n=>(state.system==='all'||n.taxonomy.system===state.system)&&(state.branch==='all'||n.taxonomy.branch===state.branch);
-  const searchText=n=>normalize([n.title,n.description,n.example?.literal,n.example?.code,n.practice?.name,...n.aliases,K.systems[n.taxonomy.system].label,K.systems[n.taxonomy.system].branches[n.taxonomy.branch],n.taxonomy.kind,n.taxonomy.scope].join(' '));
+  const searchText=n=>normalize([n.title,n.description,n.example?.literal,n.example?.usage,n.example?.code,n.practice?.name,...n.aliases,K.systems[n.taxonomy.system].label,K.systems[n.taxonomy.system].branches[n.taxonomy.branch],n.taxonomy.kind,n.taxonomy.scope].join(' '));
+  const sqlCaseIds=['sql-create','sql-composite','sql-check'];
   function searchConcepts(nodes, query) {
     const terms=query.trim().split(/\s+/);
-    return nodes.filter(node=>{
+    const hits=nodes.filter(node=>{
       const text=searchText(node);
       return terms.every(term=>text.includes(term));
     });
+    // Surface the same entry as the assignment shortcut for a search by name.
+    const featured = hits.find(n=>sqlCaseIds.includes(n.id) && terms.some(term=>
+      term.length>=3 && normalize(n.practice?.name).split(' ').includes(term)));
+    return featured ? [featured,...hits.filter(n=>n!==featured)] : hits;
   }
   function focusMatch(query) {
     const q=normalize(query.trim());
@@ -236,7 +241,31 @@ const Notebook = (() => {
     }).join('');
     return `<svg class="nb-flow-diagram ${state.flowScope==='near'?'near':''}" width="${layout.width}" height="${layout.height}" viewBox="0 0 ${layout.width} ${layout.height}" style="--flow-min-width:${Math.round(layout.width*.82)}px" aria-label="有向知识关系图"><defs>${arrows}</defs>${edgeHTML}${nodeHTML}</svg>`;
   }
+  function sqlGuide(node) {
+    const ex=node.example;
+    const highlight=text=>html(text).replace(/\b(SELECT|DISTINCT|AS|FROM|WHERE|IS|NULL|NOT|AND|OR|IN|LIKE|BETWEEN|BY|ORDER|ASC|DESC|LIMIT|JOIN|ON|LEFT|FULL|NATURAL|UNION|INTERSECT|EXCEPT|GROUP|HAVING|CREATE|TEMP|TABLE|PRIMARY|KEY|CHECK|DEFAULT|UNIQUE|ALTER|RENAME|COLUMN|REFERENCES|INTO|VALUES|INSERT|COUNT|AVG|SUM|MIN|MAX|ROUND|NULLIF|COALESCE)\b/g,'<b>$&</b>');
+    const staged = ex.setup ? `<button class="nb-sql-toggle" type="button" data-nb-sql-toggle aria-expanded="false">${ex.cleanup?'临时表 · 查看清理语句':'查看示例数据'}</button>` : '';
+    const before = ex.setup ? `<span hidden>${html(ex.setup)}\n</span>` : '';
+    const after = ex.cleanup ? `<span hidden>\n${html(ex.cleanup)}</span>` : '';
+    const mistakes = ex.mistakes ? `<details class="nb-sql-errors"><summary>ATL 易错点 · 主键顺序和逗号</summary>
+      ${ex.mistakes.map(([title,code,tip])=>`<section><strong>${html(title)}</strong><pre>${html(code)}</pre><p>${html(tip)}</p></section>`).join('')}
+    </details>` : '';
+    return `<section class="nb-type-guide nb-sql-guide" aria-label="写法和用法">
+      <h4>怎么写</h4><code class="nb-sql-syntax">${html(ex.literal)}</code>
+      <p>${html(node.description)}</p>
+      <h4>怎么用${node.practice ? ' · '+html(node.practice.name) : ''}</h4><p>${html(ex.usage)}</p>
+      ${mistakes}
+      <figure>
+        <figcaption>SQLite<button type="button" data-nb-copy-example>复制完整示例</button></figcaption>
+        ${staged}<pre><code>${before}${highlight(ex.code)}${after}</code></pre>
+        <div class="nb-type-output">查询结果<pre>${html(ex.output)}</pre></div>
+      </figure>
+      <h4>试一试</h4><p>${html(ex.quiz)}</p>
+      <details><summary>查看答案</summary><pre>${html(ex.answer)}</pre><p>${html(ex.why)}</p></details>
+    </section>`;
+  }
   function typeGuide(node) {
+    if(node.example.language==='SQLite')return sqlGuide(node);
     const ex=node.example;
     const exampleCode=text=>html(text).replace(/[[\]{}]/g,'<b>$&</b>');
     return `<section class="nb-type-guide" aria-label="写法和用法">
@@ -353,6 +382,13 @@ const Notebook = (() => {
       : `<div class="nb-detail-label">知识点说明</div><h3>${html(node.title)}</h3><p class="nb-tree-belongs">属于：<b>${html(system.label)}</b> → <b>${html(system.branches[taxonomy.branch])}</b></p><dl class="nb-concept-type"><dt>它是什么</dt><dd>${html(taxonomy.kind)}</dd></dl><p>${html(node.description)}</p>${taxonomy.scope?`<details class="nb-tree-extra"><summary>补充说明</summary><p>${html(taxonomy.scope)}</p></details>`:''}`;
     return `${overview}<h4>课上在哪里讲过</h4>${lectureLinks(lessons)}${practiceLink(node)}<details class="nb-tree-extra"><summary>相关知识 · ${relations.length}</summary><p class="nb-save">这里是知识之间的联系，不代表分类归属。</p>${relations.map(e=>{const other=all.find(n=>n.id===(e.from===node.id?e.to:e.from));return `<button type="button" class="nb-relation" data-nb-tree-node="${other.id}"><small>${html(e.label)}</small>${html(other.title)}</button>`;}).join('')}</details><details class="nb-tree-extra"><summary>查看来源</summary>${sources(node.refs)}</details>`;
   }
+  function sqlShortcuts(all) {
+    const topics=sqlCaseIds.map(id=>all.find(n=>n.id===id)).filter(n=>n?.practice);
+    if(!topics.length)return '';
+    return `<nav class="nb-sql-cases" aria-label="第 2 周作业复习"><span>第 2 周作业</span>${topics.map(n=>
+      `<button type="button" data-nb-tree-node="${n.id}" aria-pressed="${state.node===n.id}">${html(n.practice.name)}</button>`
+    ).join('')}</nav>`;
+  }
   function treeHTML(){
     const all=activeNodes(),systems=Object.entries(K.systems).filter(([id])=>all.some(n=>n.taxonomy.system===id));
     const selectedSystem=systems.find(([id])=>id===state.treeSystem)||systems[0];
@@ -368,7 +404,7 @@ const Notebook = (() => {
     const columns=column('体系','先选一个学习领域',systems.map(([id,s])=>`<button type="button" data-nb-tree-system="${id}" aria-pressed="${id===systemId}"><span>${html(s.label)}</span><small>${all.filter(n=>n.taxonomy.system===id).length}</small></button>`).join(''))+
       column('分类',html(system.label)+'里面的分类',branches.map(([id,label])=>`<button type="button" data-nb-tree-branch="${id}" aria-pressed="${id===branchId}"><span>${html(label)}</span><small>${all.filter(n=>n.taxonomy.system===systemId&&n.taxonomy.branch===id).length}</small></button>`).join(''))+
       column('知识点',node?.example?'点开查看用法和输出':html(branchTitle)+'包含的知识点',family.map(n=>`<button type="button" data-nb-tree-node="${n.id}" aria-pressed="${n.id===state.node}"><span>${html(n.title)}</span>${n.example?`<code class="nb-type-literal">${html(n.example.literal)}</code>`:''}</button>`).join(''));
-    return `${mapViewTabs()}<div class="nb-map-intro"><p>从左往右看：体系 → 分类 → 知识点。</p><div class="nb-map-controls"><input type="search" id="nb-graph-search" placeholder="搜索 []、{}、JOIN、pytest…" value="${html(state.graphQuery)}" aria-label="搜索知识点"></div></div>${query?`<section class="nb-tree-results" aria-label="知识点搜索结果"><h3>搜索结果 · ${results.length}</h3>${results.map(n=>`<button type="button" data-nb-tree-node="${n.id}"><strong>${html(n.title)}</strong><span>${html(K.systems[n.taxonomy.system].label)} → ${html(K.systems[n.taxonomy.system].branches[n.taxonomy.branch])} → ${html(n.title)}${n.practice?' · '+html(n.practice.name):''}</span></button>`).join('')||'<p>没有匹配的知识点，换个词试试。</p>'}</section>`:''}<div class="nb-tree-path" aria-label="当前知识点的分类路径"><span>${html(system.label)}</span><b>→</b><span>${html(branchTitle)}</span><b>→</b><strong>${html(node?.title||'')}</strong></div><div class="nb-tree-layout"><div class="nb-tree-columns" aria-label="知识分类三栏">${columns}</div><aside class="nb-map-detail" aria-label="知识点说明">${treeDetail(node,all)}</aside></div>`;
+    return `${mapViewTabs()}<div class="nb-map-intro"><p>从左往右看：体系 → 分类 → 知识点。</p><div class="nb-map-controls"><input type="search" id="nb-graph-search" placeholder="搜索 []、{}、JOIN、pytest…" value="${html(state.graphQuery)}" aria-label="搜索知识点"></div></div>${query?`<section class="nb-tree-results" aria-label="知识点搜索结果"><h3>搜索结果 · ${results.length}</h3>${results.map(n=>`<button type="button" data-nb-tree-node="${n.id}"><strong>${html(n.title)}</strong><span>${html(K.systems[n.taxonomy.system].label)} → ${html(K.systems[n.taxonomy.system].branches[n.taxonomy.branch])} → ${html(n.title)}${n.practice?' · '+html(n.practice.name):''}</span></button>`).join('')||'<p>没有匹配的知识点，换个词试试。</p>'}</section>`:''}<div class="nb-tree-path" aria-label="当前知识点的分类路径"><span>${html(system.label)}</span><b>→</b><span>${html(branchTitle)}</span><b>→</b><strong>${html(node?.title||'')}</strong></div>${systemId==='sql'?sqlShortcuts(all):''}<div class="nb-tree-layout"><div class="nb-tree-columns" aria-label="知识分类三栏">${columns}</div><aside class="nb-map-detail" aria-label="知识点说明">${treeDetail(node,all)}</aside></div>`;
   }
   function mapHTML() {
     if(state.mapView==='grid')return gridHTML();
@@ -434,12 +470,19 @@ const Notebook = (() => {
   function select(key,source='mine') {save();state.selected=key;state.mode='notes';state.noteSource=source==='official'?'official':'mine';state.editing=false;persistView();render();}
   function setMode(mode){if(state.mode==='courses'&&openWk)wknCommit(openWk);save();state.mode=mode;persistView();render();}
   function focusEditor(){const el=document.getElementById('nb-editor');if(el)el.focus({preventScroll:true});}
+  function toggleSql(button, expanded) {
+    button.setAttribute('aria-expanded',String(expanded));
+    button.closest('figure').querySelectorAll('code span').forEach(span=>{span.hidden=!expanded;});
+  }
   async function copyExample(button) {
+    const label=button.closest('.nb-sql-guide')?'复制完整示例':'复制代码';
     const code=button.closest('figure').querySelector('code');
     try {
       await navigator.clipboard.writeText(code.textContent);
       button.textContent='已复制';
     } catch {
+      const toggle=button.closest('figure').querySelector('[data-nb-sql-toggle]');
+      if(toggle)toggleSql(toggle,true);
       const range=document.createRange();
       range.selectNodeContents(code);
       const selection=window.getSelection();
@@ -447,7 +490,7 @@ const Notebook = (() => {
       selection.addRange(range);
       button.textContent='已选中，请手动复制';
     }
-    setTimeout(()=>{button.textContent='复制代码';},2400);
+    setTimeout(()=>{button.textContent=label;},2400);
   }
   function handleClick(e) {
     const review=e.target.closest('[data-sr-review]');
@@ -457,6 +500,8 @@ const Notebook = (() => {
       return true;
     }
     if(state.mode==='rank'&&rank?.handleClick(e))return true;
+    const toggle=e.target.closest('[data-nb-sql-toggle]');
+    if(toggle){toggleSql(toggle,toggle.getAttribute('aria-expanded')!=='true');return true;}
     const example=e.target.closest('[data-nb-copy-example]');
     if(example){copyExample(example);return true;}
     const target=e.target.closest('[data-nb-mode],[data-nb-note],[data-nb-edit],[data-nb-save],[data-nb-new],[data-nb-node],[data-nb-edge],[data-nb-concept],[data-nb-flow-scope],[data-nb-copy],[data-nb-duplicate],[data-nb-system],[data-nb-tax-node],[data-nb-source],[data-nb-official],[data-nb-map-view],[data-nb-tree-system],[data-nb-tree-branch],[data-nb-tree-node]');
@@ -477,7 +522,14 @@ const Notebook = (() => {
     if(['near','all'].includes(d.nbFlowScope)){state.flowScope=d.nbFlowScope;render();return true;}
     if(d.nbTreeSystem){state.treeSystem=d.nbTreeSystem;state.treeBranch='';state.graphQuery='';state.edge=null;render();return true;}
     if(d.nbTreeBranch){state.treeBranch=d.nbTreeBranch;state.graphQuery='';state.edge=null;render();return true;}
-    if(d.nbTreeNode){const n=activeNodes().find(n=>n.id===d.nbTreeNode);if(n){state.node=n.id;state.treeSystem=n.taxonomy.system;state.treeBranch=n.taxonomy.branch;state.graphQuery='';state.edge=null;}render();return true;}
+    if(d.nbTreeNode){
+      const n=activeNodes().find(n=>n.id===d.nbTreeNode);
+      if(n){state.node=n.id;state.treeSystem=n.taxonomy.system;state.treeBranch=n.taxonomy.branch;state.graphQuery='';state.edge=null;}
+      render();
+      if(n?.group==='sql' && window.matchMedia('(max-width:1150px)').matches)
+        document.querySelector('.nb-tree-layout .nb-map-detail')?.scrollIntoView({block:'start'});
+      return true;
+    }
     if(d.nbOfficial){select(d.nbOfficial,'official');return true;}
     if(d.nbSource){save();beforeRender();state.noteSource=d.nbSource==='official'?'official':'mine';state.editing=false;render();return true;}
     if(d.nbSystem){state.system=d.nbSystem;state.branch=d.nbBranch||'all';state.group='all';state.graphQuery='';state.edge=null;const family=activeNodes().filter(taxonomyMatches);if(!family.some(n=>n.id===state.node))state.node=family[0]?.id||null;render();return true;}
