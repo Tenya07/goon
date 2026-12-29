@@ -1,4 +1,4 @@
-.study-route{margin:1.5rem 0;padding:1.5rem;border:1px solid #35414c;border-radius:16px;background:#10151b;color:#e4e9ee;font-size:1rem;line-height:1.75;max-width:1050px}
+.study-route{margin:1.5rem 0;padding:1.5rem;border:1px solid #35414c;border-radius:16px;background:#10151b;color:#e4e9ee;font-size:1rem;line-height:1.75}
 .study-route *{box-sizing:border-box}
 .study-route-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.7rem}
 .study-route-head h3{font-size:1.35rem;margin:0;color:#f2f6f9}
@@ -24,3 +24,10 @@
 .study-route-directions>details>div{padding:0 .2rem 1rem}
 .study-route-foot{padding-top:1rem;border-top:1px solid #303a44;font-size:.875rem;color:#aabac8}
 @media(max-width:640px){.study-route{padding:1rem;margin:1rem 0;border-radius:12px}.study-route-head{align-items:flex-start;flex-wrap:wrap}.study-route-head h3{font-size:1.2rem}.study-route-progress b{display:block}.study-route-directions>details{padding:0 .65rem}}
+@container study (min-width:1180px){
+  .study-route{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:30px;align-items:start}
+  .study-route-head,.study-route-intro,.study-route-foot{grid-column:1/-1}
+  .study-route-now{grid-row:span 5}
+  .study-route-step{grid-column:2}
+  .study-route-foot{margin-top:12px}
+}

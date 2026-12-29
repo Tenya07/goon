@@ -1,11 +1,11 @@
 <!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b12"><style>[hidden]{display:none!important}</style>
 <title>五年学习本</title>
-<link rel="stylesheet" href="notebook.css?v=sql-guide-1">
+<link rel="stylesheet" href="notebook.css?v=fluid-1">
 <link rel="stylesheet" href="study-rank.css?v=rank1">
-<link rel="stylesheet" href="exam-schedule.css?v=20261226-history">
-<link rel="stylesheet" href="music-history.css?v=20261213-volume">
-<link rel="stylesheet" href="study-roadmap.css?v=20261119">
-<link rel="stylesheet" href="study-circle.css?v=20261111-profile">
+<link rel="stylesheet" href="exam-schedule.css?v=fluid-1">
+<link rel="stylesheet" href="music-history.css?v=fluid-1">
+<link rel="stylesheet" href="study-roadmap.css?v=fluid-1">
+<link rel="stylesheet" href="study-circle.css?v=fluid-1">
 <link rel="stylesheet" href="driving.css?v=20261218-b1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
 <style>
@@ -55,7 +55,7 @@ textarea{resize:vertical;min-height:72px}
 .nav button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow);font-weight:500}
 .nav .k{font-family:"Noto Serif SC",serif;font-size:13px;color:var(--accent);width:16px;text-align:center}
 .nav .cnt{margin-left:auto;font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
-.main{padding:32px 40px 80px;max-width:1040px;width:100%}
+.main{padding:32px clamp(12px,2.5vw,40px) 80px;min-width:0;width:100%;container:study / inline-size}
 .sync{font-size:12px;color:var(--ink-3);margin-top:16px;padding:0 8px}
 
 .head{border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:22px}
@@ -63,8 +63,8 @@ textarea{resize:vertical;min-height:72px}
 .head h2{font-size:30px;line-height:1.2}
 .head .lead{color:var(--ink-2);margin:8px 0 0;max-width:62ch}
 
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
-.sec{margin-bottom:28px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.sec{margin-bottom:28px;min-width:0;overflow-wrap:anywhere}
 .sec h3{font-size:17px;display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
 .sec h3 small{font-family:"Noto Sans SC",sans-serif;font-weight:400;font-size:12px;color:var(--ink-3)}
 .plan{background:var(--card);border-left:3px solid var(--gold);padding:12px 16px;border-radius:0 8px 8px 0;color:var(--ink-2);font-size:14px}
@@ -72,7 +72,7 @@ textarea{resize:vertical;min-height:72px}
 .plan p{margin:0 0 6px}.plan p:last-child{margin:0}
 
 .list{display:flex;flex-direction:column;gap:8px}
-.item{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start}
+.item{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
 .item .t{font-weight:500}
 .item .t a{text-decoration:none;border-bottom:1px solid var(--accent-soft)}
 .item .n{color:var(--ink-2);font-size:13.5px;white-space:pre-wrap}
@@ -86,8 +86,8 @@ textarea{resize:vertical;min-height:72px}
 .x.arm{color:#fff;background:var(--accent);font-size:12px;padding:3px 8px;white-space:nowrap}
 .empty{color:var(--ink-3);font-size:13.5px;padding:10px 0;border-top:1px dashed var(--line)}
 
-.form{display:grid;gap:8px;background:var(--paper-2);border-radius:8px;padding:12px;margin-top:10px}
-.form .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;background:var(--paper-2);border-radius:8px;padding:12px;margin-top:10px}
+.form .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .btn{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:8px 14px;font-weight:500}
 .btn:hover{background:var(--accent-2)}
 .btn.ghost{background:none;color:var(--accent);border:1px solid var(--line)}
@@ -169,7 +169,6 @@ textarea{resize:vertical;min-height:72px}
 .wkb .f.pass p{color:var(--ok)}
 .wkb .f.pass b{color:var(--ok)}
 .csplan .cspgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-@media(max-width:720px){.csplan .cspgrid{grid-template-columns:1fr}}
 .cspd{border:1px solid var(--line,rgba(127,127,127,.25));border-radius:8px;padding:8px;min-height:70px}
 .cspd.today{border-color:var(--gold)}
 .cspdn{font-size:12px;color:var(--ink-3);margin-bottom:6px}
@@ -268,6 +267,7 @@ textarea{resize:vertical;min-height:72px}
 .vocab td.ex{color:var(--ink-2);font-size:13px}
 .vocab tr.mine td{background:var(--accent-soft)}
 .tablewrap{overflow-x:auto}
+.form :is(input,textarea,select),.entools input{min-width:0}
 
 .lesson{display:flex;flex-direction:column;gap:8px}
 .lesson details{background:var(--card);border:1px solid var(--line);border-radius:8px}
@@ -362,8 +362,8 @@ label.pdone input{width:16px;height:16px;margin:0;accent-color:var(--ok)}
 .pchip{font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--ink-2)}
 .pchip.doing{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
 
-.home .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:left;box-shadow:var(--shadow)}
+.home .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(210px,15%)),1fr));gap:12px}
+.tile{color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:left;box-shadow:var(--shadow)}
 .tile:hover{border-color:var(--accent)}
 .tile .k{font-family:"Noto Serif SC",serif;color:var(--accent);font-size:13px;letter-spacing:.1em}
 .tile h3{font-size:17px;margin:4px 0 6px}
@@ -495,7 +495,6 @@ body::before{content:'';position:fixed;right:-40px;bottom:10px;width:460px;heigh
   .lvt h2{font-size:22px}
 }
 
-.main.timetable-main{max-width:none;min-width:0;padding-inline:clamp(12px,2.5vw,40px)}
 .ttwrap{--row-label:28px;overflow-x:auto;scroll-padding-left:var(--row-label);border:1px solid var(--line);border-radius:8px;background:var(--card)}
 .tt{--day-width:120px;border-collapse:collapse;table-layout:fixed;width:100%;
   min-width:calc(var(--row-label) + var(--days) * var(--day-width));font-size:clamp(13px,.8vw,15px);line-height:1.45}
@@ -567,7 +566,7 @@ label.hwdone input{width:17px;height:17px;margin:0;accent-color:var(--green)}
   .nav button{width:auto;white-space:nowrap;padding:7px 10px}
   .nav .cnt{margin-left:4px}
   .sync{margin:6px 0 0;padding:0}
-  .main{padding:20px 16px 60px}
+  .main{padding-block:20px 60px}
   .grid2{grid-template-columns:1fr}
   .head h2{font-size:24px}
   .form .row{grid-template-columns:1fr}
@@ -618,6 +617,47 @@ label.hwdone input{width:17px;height:17px;margin:0;accent-color:var(--green)}
 .lgbox h2{margin:0;font-size:22px;color:var(--ink)} .lgbox p{margin:0 0 8px;color:var(--ink-2);font-size:13px}
 .lgbox input{background:var(--paper-2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:15px}
 .lgbox input:focus{outline:none;border-color:var(--accent)} .lgerr{color:var(--red);font-size:13px;min-height:1em}
+/* Size the sections to the space left after navigation. */
+@container study (max-width:850px){
+  .csplan .cspgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}
+  .lesson summary{flex-wrap:wrap;row-gap:2px}
+  .lesson summary small{max-width:100%}
+}
+@container study (max-width:680px){
+  .grid2,.sbrow{grid-template-columns:minmax(0,1fr)}
+  .sec h3,.rhd,.period h4{flex-wrap:wrap;row-gap:4px}
+  .sec h3 small{overflow-wrap:anywhere}
+  .head::after{opacity:.28}
+  .vocab,.vocab tbody{display:block}
+  .vocab thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .vocab tr{display:grid;grid-template-columns:minmax(4em,23%) minmax(0,1fr) auto;border-bottom:1px solid var(--line)}
+  .vocab td{border:0;padding:7px 5px;overflow-wrap:anywhere}
+  .vocab td.ex{grid-column:1/-1;grid-row:2;padding-top:0}
+  .vocab td:nth-child(4){grid-column:3;grid-row:1;padding:4px 0}
+}
+@container study (max-width:390px){
+  .form .row{grid-template-columns:minmax(0,1fr)}
+  .rnav{margin-left:0;width:100%;justify-content:flex-end}
+  .head::before{max-width:100%}
+}
+@container study (min-width:1040px){
+  .hist .rbody,.sb .rbody{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:24px;align-items:start}
+  .hist .pone,.hist .pexam,.sb .sbidea{grid-column:1/-1}
+  .hist .pterms{margin:0;padding:0 0 0 20px;border:0;border-left:1px dashed var(--line)}
+  .sb .sbrow{margin:0;grid-template-columns:minmax(0,1fr)}
+  .period{display:flex;flex-wrap:wrap;column-gap:14px;align-items:start}
+  .period h4{flex-basis:100%}
+  .period>.op{flex:1 1 max(30%,440px);min-width:0}
+}
+@container study (min-width:1280px){
+  .sec>.plan:has(>p+p){columns:2;column-gap:36px}
+  .sec>.plan>p{break-inside:avoid}
+  .lesson,.lens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;column-gap:16px}
+  .grid2{gap:32px}
+  .home .tiles{gap:16px}
+  .tile{padding:18px 20px}
+  .tile p,.pwhat p,.vocab td.ex,.sbtext{font-size:15px}
+}
 body.locked .shell{visibility:hidden}
 </style>
 
@@ -1892,7 +1932,6 @@ function render(){
   }).join('');
   const main=document.getElementById('main');
   const ttLeft=cur==='tt' && main.querySelector('.ttwrap')?.scrollLeft;
-  main.classList.toggle('timetable-main',cur==='tt');
   main.classList.toggle('notebook-main',cur==='computer');
   main.classList.toggle('circle-main',cur==='circle');
   main.innerHTML= cur==='home'?renderHome():cur==='tt'?renderTT():cur==='exams'?VocalExamSchedule.render():cur==='music-history'?MusicHistory.render(sess?.email):renderSubject(SUBJECTS.find(s=>s.id===cur));

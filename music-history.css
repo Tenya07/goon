@@ -2,7 +2,7 @@
 .mhr{
   --mhr-ink:#252b36;--mhr-muted:#586372;--mhr-blue:#315579;
   --mhr-paper:#faf8f3;--mhr-rule:#e4ded2;--mhr-gold:#e6c395;
-  max-width:1180px;margin:0 auto 24px;
+  margin:0 0 24px;overflow-wrap:anywhere;
   border:1px solid var(--mhr-rule);border-radius:16px;
   background:var(--mhr-paper);color:var(--mhr-ink);
   font:14px/1.55 system-ui,sans-serif
@@ -129,7 +129,7 @@
 .mhr-clue summary{color:var(--mhr-blue)}
 .mhr-clue p{margin-top:3px}
 .ves-review-link{display:inline-block;margin-top:5px;color:#315579;text-decoration:underline;text-underline-offset:3px;font-size:12px}
-@media(max-width:800px){
+@container study (max-width:720px){
   .mhr-oral{display:block}
   .mhr-oral .mhr-desktop-nav{display:none}
   .mhr-mobile-nav{display:block;margin-bottom:9px;padding:7px 9px;border:1px solid var(--mhr-rule);border-radius:6px}
@@ -146,4 +146,10 @@
   .mhr-credit label{margin-left:0}
   .mhr-group>summary{grid-template-columns:minmax(0,1fr)}
   .mhr-group-count{text-align:left;padding-left:18px}
+}
+@container study (min-width:1440px){
+  .mhr-answer{display:grid;grid-template-columns:minmax(245px,1fr) minmax(0,2.4fr);gap:18px 30px;align-items:start}
+  .mhr-card-head,.mhr-sources,.mhr-pagination{grid-column:1/-1}
+  .mhr-cues{margin:0}
+  .mhr-answer-text p{font-size:19px;max-width:85ch}
 }

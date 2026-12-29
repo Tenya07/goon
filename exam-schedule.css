@@ -1,5 +1,5 @@
 .ves,.ves *{box-sizing:border-box}
-.ves{--ves-ink:#242d40;--ves-muted:#536075;--ves-border:#e2ddd5;max-width:1160px;margin:0 auto 24px;border:1px solid var(--ves-border);border-radius:16px;background:#fbf9f4;color:var(--ves-ink);font-family:system-ui,"Microsoft YaHei",sans-serif;line-height:1.5;overflow:hidden}
+.ves{--ves-ink:#242d40;--ves-muted:#536075;--ves-border:#e2ddd5;margin:0 0 24px;border:1px solid var(--ves-border);border-radius:16px;background:#fbf9f4;color:var(--ves-ink);font-family:system-ui,"Microsoft YaHei",sans-serif;line-height:1.5;overflow:hidden}
 .ves-heading{padding:25px clamp(17px,3vw,37px) 22px;background:#26334b;color:#f7f3ea;border-bottom:3px solid #b58c62}
 .ves-heading p{margin:0;color:#e0c09d;font-size:12px}
 .ves-heading h1{margin:7px 0 11px;font-size:clamp(21px,4vw,34px);font-weight:740;line-height:1.24;letter-spacing:0}
@@ -25,6 +25,7 @@
 .ves-end{display:block;white-space:nowrap;font-size:12px;font-weight:600;letter-spacing:0}
 .ves-subject,.ves-venue{display:grid;gap:2px;min-width:0}
 .ves-subject span,.ves-venue span{color:var(--ves-muted);font-size:12px;overflow-wrap:anywhere}
+.ves-locations,.ves-subject{overflow-wrap:anywhere}
 .ves-venue strong{font-size:12px;font-weight:600}
 .ves-venue+.ves-venue{margin-top:6px}
 .ves-personal-note{display:block;margin-top:4px;font-size:12px;color:#335c44}
@@ -33,13 +34,19 @@
 .ves-type.ves-exam{background:#f3dfda;color:#7a3428;font-weight:700}
 .ves-group{color:#685442;font-size:10px}
 .ves-footer{padding:12px clamp(14px,3vw,32px);border-top:1px solid var(--ves-border);color:var(--ves-muted);font-size:11px}
-@media(max-width:720px){
+@container study (max-width:640px){
   .ves-day{grid-template-columns:58px minmax(0,1fr)}
   .ves-session{grid-template-columns:50px minmax(0,1fr) auto;gap:4px 7px}
   .ves-clock{grid-column:1;grid-row:1}
   .ves-subject{grid-column:2;grid-row:1}
   .ves-types{grid-column:3;grid-row:1}
   .ves-locations{grid-column:2 / -1;grid-row:2}
+}
+@container study (min-width:1400px){
+  .ves-day{grid-template-columns:9% minmax(0,1fr)}
+  .ves-session{grid-template-columns:11% minmax(0,1.05fr) minmax(0,1fr) 10%;padding:15px 0;font-size:15px}
+  .ves-subject span,.ves-venue span,.ves-venue strong,.ves-type{font-size:14px}
+  .ves-date strong,.ves-clock{font-size:17px}
 }
 @media print{
   .ves{border:0;max-width:none;margin:0;color:#172234}
