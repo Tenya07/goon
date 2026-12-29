@@ -751,7 +751,8 @@ const SUBJECTS = [
  {id:'daily', k:'日', name:'箫 · 字', desc:'各几分钟，不断', plan:['<b>每天各练几分钟，不断。</b>']},
  {id:'driving', k:'车', name:'开车', desc:'莫斯科 B 类驾照 · 交规与路考'},
 ];
-const NAV_SUBJECTS = SUBJECTS.filter(s => !['school', 'classics', 'pop', 'daily', 'music-history'].includes(s.id));
+const LISTED_SUBJECTS = SUBJECTS.filter(s => s.id !== 'circle');
+const NAV_SUBJECTS = LISTED_SUBJECTS.filter(s => !['school', 'classics', 'pop', 'daily', 'music-history'].includes(s.id));
 
 // 抖音分镜 · 一镜一页，提示词可一键复制
 const STORY = {
@@ -1927,7 +1928,7 @@ function render(){
   const ae=document.activeElement; const keep=ae&&ae.id&&ae.id!=='tt-edit'&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd,top:ae.scrollTop}:null;
   const nav=document.getElementById('nav');
   nav.innerHTML=NAV_SUBJECTS.map(s=>{
-    const n=['home','circle'].includes(s.id)?'':(bySubj('courses',s.id).length+bySubj('notes',s.id).length)||'';
+    const n=s.id==='home'?'':(bySubj('courses',s.id).length+bySubj('notes',s.id).length)||'';
     return `<button class="${s.id===cur?'on':''}" data-go="${s.id}"><span class="k">${s.k}</span>${esc(s.name)}<span class="cnt">${n}</span></button>`;
   }).join('');
   const main=document.getElementById('main');
@@ -2303,7 +2304,7 @@ function renderHome(){
   <div class="sec"><div class="rule"><b>事情挤在一起先保谁：</b><div class="prio" style="margin-top:6px">
     <span>学校课</span><i>›</i><span>电脑</span><i>›</i><span>歌剧加看</span><i>›</i><span>账税</span><i>›</i><span>商务俄语</span><i>›</i><span>雅思</span><i>›</i><span>车</span></div></div></div>
   <div class="sec"><h3>全部科目 <small>已存 ${total} 门课 · ${notes} 条笔记 · 看过 ${seen} 部歌剧</small></h3>
-  <div class="tiles">${SUBJECTS.filter(s=>s.id!=='home').map(s=>`<button class="tile" data-go="${s.id}"><div class="k">${s.k}</div><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p><div class="cnt">${bySubj('courses',s.id).length} 门课 · ${bySubj('notes',s.id).length} 条笔记</div></button>`).join('')}</div></div>
+  <div class="tiles">${LISTED_SUBJECTS.filter(s=>s.id!=='home').map(s=>`<button class="tile" data-go="${s.id}"><div class="k">${s.k}</div><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p><div class="cnt">${bySubj('courses',s.id).length} 门课 · ${bySubj('notes',s.id).length} 条笔记</div></button>`).join('')}</div></div>
   ${renderBackup()}
   <div class="sec"><h3>五年怎么摊</h3><div class="years">
     <div class="year now"><b>今年</b>学校；雅思起步；一张公司流水表；税的地图；商务俄语小本开头；VS Code 会打开会保存。歌剧按课走，课外最多再看一部俄剧选段。</div>
