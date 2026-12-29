@@ -14,14 +14,18 @@ const VocalExamSchedule = (() => {
   const hall = '音乐厅 · к/з';
   const smallHall = '小厅 · м/з';
   const room = number => `${number} 教室 · кл. ${number}`;
+  const historyDate = (date, note) => [
+    date, '11:00', 'history', [['501 教室 · каб. 501']], {endTime: '13:00', personal: true, note}
+  ];
   const entries = [
-    ['2026-12-29', '10:00', 'solfege', [[room(95), 'Нуруллоева О. Н.'], [room('1-а'), 'Сусидко И. П., Боронова Г. С.']], {groupLabel: '仅供参考'}],
-    ['2026-12-30', '11:00', 'history', [['36 教室 · каб. 36']], {endTime: '13:00', personal: true}],
+    historyDate('2027-01-11'),
     ['2027-01-12', '16:00', 'chamber', [[smallHall, agin]]],
-    ['2027-01-13', '13:00', 'solo', [[hall, agin]]],
     ['2027-01-14', '13:00', 'solo', [[hall, agin]]],
     ['2027-01-15', '12:00', 'piano', [[room(86)]], {note: '个人安排 · 校表为 1 月 16 日 14:00'}],
+    historyDate('2027-01-18', '与 12:00 的声乐教学法基础时间重叠'),
     ['2027-01-18', '12:00', 'methods', [[room(72), 'Агин М. С.']]],
+    historyDate('2027-01-19'),
+    historyDate('2027-01-20'),
     ['2027-01-21', '14:00', 'solfege', [[room(94), 'Власов А. А.']]],
     ['2027-01-22', '12:00', 'history', [[room(36), 'Волошина С. Н.']]],
     ['2027-01-25', '10:00', 'philosophy', [[room(68), 'Суминова Т. Н.']]],
@@ -39,6 +43,7 @@ const VocalExamSchedule = (() => {
     if (!byDay.has(date)) byDay.set(date, []);
     byDay.get(date).push(session);
   }
+  const months = [...new Set([...byDay.keys()].map(date => date.slice(0, 7)))];
   const dateNames = new Intl.DateTimeFormat('zh-CN', {weekday: 'long', timeZone: 'Europe/Moscow'});
 
   function sessionHTML(date, [time, subject, venues, {note, groupLabel = '按组', endTime, personal} = {}]) {
@@ -81,8 +86,8 @@ const VocalExamSchedule = (() => {
         <h1>大二美声 · 冬季考试课表</h1>
         <div class="ves-meta"><span lang="ru">II курс · Академическое пение</span><span>莫斯科时间</span></div>
       </header>
-      <p class="ves-note"><strong>视唱练耳 · Власов 组</strong>　1 月 21 日 14:00，94 教室。<wbr>12&nbsp;月&nbsp;29&nbsp;日未列本组。独唱具体日期以系里名单为准。</p>
-      ${['2026-12','2027-01'].map(monthHTML).join('')}
+      <p class="ves-note"><strong>视唱练耳 · Власов 组</strong>　1 月 21 日 14:00，94 教室。<wbr>独唱具体日期以系里名单为准。</p>
+      ${months.map(monthHTML).join('')}
       <footer class="ves-footer">学校冬季考试课表 · II курс · 2026 年 12 月 9 日修订</footer>
     </article>`;
   }
