@@ -28,6 +28,7 @@ const VocalExamSchedule = (() => {
   const nearlyPassed = new Map([
     ['2027-01-12', 'chamber'],
     ['2027-01-15', 'piano'],
+    ['2027-01-18', 'history'],
     ['2027-01-28', 'pe'],
   ]);
   const byDay = new Map();
