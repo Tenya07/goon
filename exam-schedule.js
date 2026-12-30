@@ -14,20 +14,13 @@ const VocalExamSchedule = (() => {
   const hall = '音乐厅 · к/з';
   const smallHall = '小厅 · м/з';
   const room = number => `${number} 教室 · кл. ${number}`;
-  const historyDate = (date, note) => [
-    date, '11:00', 'history', [['501 教室 · каб. 501']], {endTime: '13:00', personal: true, note}
-  ];
   const entries = [
-    historyDate('2027-01-11'),
     ['2027-01-12', '16:00', 'chamber', [[smallHall, agin]]],
     ['2027-01-14', '13:00', 'solo', [[hall, agin]]],
     ['2027-01-15', '12:00', 'piano', [[room(86)]], {note: '个人安排 · 校表为 1 月 16 日 14:00'}],
-    historyDate('2027-01-18', '与 12:00 的声乐教学法基础时间重叠'),
+    ['2027-01-18', '11:00', 'history', [['501 教室 · каб. 501']], {endTime: '13:00', personal: true, note: '与 12:00 的声乐教学法基础时间重叠'}],
     ['2027-01-18', '12:00', 'methods', [[room(72), 'Агин М. С.']]],
-    historyDate('2027-01-19'),
-    historyDate('2027-01-20'),
     ['2027-01-21', '14:00', 'solfege', [[room(94), 'Власов А. А.']]],
-    ['2027-01-22', '12:00', 'history', [[room(36), 'Волошина С. Н.']]],
     ['2027-01-25', '10:00', 'philosophy', [[room(68), 'Суминова Т. Н.']]],
     ['2027-01-26', '10:00', 'music', [[room(503), 'Гапонов А. А.']]],
     ['2027-01-28', '10:00', 'pe', [['音乐学校体育馆 · спортивный зал училища']]],
@@ -35,7 +28,6 @@ const VocalExamSchedule = (() => {
   const nearlyPassed = new Map([
     ['2027-01-12', 'chamber'],
     ['2027-01-15', 'piano'],
-    ['2027-01-22', 'history'],
     ['2027-01-28', 'pe'],
   ]);
   const byDay = new Map();
