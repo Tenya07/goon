@@ -31,3 +31,10 @@
   .study-route-step{grid-column:2}
   .study-route-foot{margin-top:12px}
 }
+.study-route{scroll-margin-top:1rem}
+.study-route-step{min-width:0;overflow-wrap:anywhere}
+.study-route-count{display:inline-block;margin-left:.9rem;font-size:.83rem;font-weight:400;color:#a6c9c1}
+.study-route-sequence span{color:#829dab;padding:0 .15rem}
+.study-route-links{align-items:center}
+.study-route-links button:focus-visible{outline:2px solid #b3e8da;outline-offset:3px}
+@media(max-width:640px){.study-route-count{display:block;margin:.2rem 0 0 1rem}}

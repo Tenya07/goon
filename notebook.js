@@ -29,6 +29,7 @@ const Notebook = (() => {
     Object.assign(state,{mode:'notes',selected:'y1-cs50t:4',noteSource:'mine',editing:false,query:'',course:'all',node:'html',edge:null,group:'all',system:'all',branch:'all',graphQuery:'',mapView:'grid',flowScope:'near',treeSystem:'python',treeBranch:'basics'});
     try {const view=JSON.parse(localStorage.getItem(key+':view')||'{}');if((['notes','map','courses'].includes(view.mode)||(rank&&view.mode==='rank')))state.mode=view.mode;if(typeof view.selected==='string')state.selected=view.selected;}catch(_){}
     if(rank&&params?.get('view')==='computer'&&params.get('tab')==='rank')state.mode='rank';
+    if(params?.get('view')==='computer'&&params.get('tab')==='courses')state.mode='courses';
     if(requestedConcept) state.mode='map';
   }
   function persistView(){if(!accountKey)return;try{localStorage.setItem(accountKey+':view',JSON.stringify({mode:state.mode,selected:state.selected}));}catch(_) {}}
@@ -493,6 +494,12 @@ const Notebook = (() => {
     setTimeout(()=>{button.textContent=label;},2400);
   }
   function handleClick(e) {
+    if(e.target.closest('[data-open-roadmap]')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+      e.preventDefault();
+      loadDrafts();cur='computer';setMode('courses');
+      document.getElementById('study-route')?.scrollIntoView({block:'start'});
+      return true;
+    }
     const review=e.target.closest('[data-sr-review]');
     if(rank&&review?.dataset.srReview){
       rank.start(review.dataset.srReview);setMode('rank');

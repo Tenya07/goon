@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="study-rank.css?v=rank1">
 <link rel="stylesheet" href="exam-schedule.css?v=fluid-1">
 <link rel="stylesheet" href="music-history.css?v=fluid-1">
-<link rel="stylesheet" href="study-roadmap.css?v=fluid-1">
+<link rel="stylesheet" href="study-roadmap.css?v=four-years-1">
 <link rel="stylesheet" href="study-circle.css?v=fluid-1">
 <link rel="stylesheet" href="driving.css?v=20261218-b1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
@@ -670,13 +670,13 @@ body.locked .shell{visibility:hidden}
   <main class="main" id="main"></main>
 </div>
 
-<script src="study-roadmap.js?v=20261119"></script>
+<script src="study-roadmap.js?v=four-years-1"></script>
 <script src="knowledge.js?v=sql-guide-1"></script>
 <script src="sql-examples.js?v=sql-guide-1"></script>
 <script src="official-notes.js?v=cs50-all-1"></script>
 <script src="graph-flow.js?v=20261130-flow-chart"></script>
 <script src="study-rank.js?v=rank1"></script>
-<script src="notebook.js?v=sql-guide-1"></script>
+<script src="notebook.js?v=four-years-1"></script>
 <script src="exam-schedule.js?v=jan-exams-4"></script>
 <script src="music-history-data.js?v=20261213-full"></script>
 <script src="music-history-audio.js?v=20261213-full"></script>
@@ -1183,6 +1183,7 @@ const SYLLABI = {
    {t:'19 · 摩天轮',en:'Learn CSS Animations by Building a Ferris Wheel',goal:'动画：让页面动起来。',learn:['@keyframes','animation 的各个属性','transition 过渡','缓动函数','prefers-reduced-motion 尊重用户设置'],pass:'全部步骤通过。'},
    {t:'20 · 认证项目：个人作品集',en:'Certification Project: Build a Personal Portfolio Webpage',goal:'第五个也是最后一个认证项目——你自己的个人主页。',learn:['把二十关全部所学合起来','信息架构：先想清楚给谁看、想让人看到什么','整页响应式 + 无障碍'],pass:'通过全部测试 → 拿到响应式网页设计证书。做成你自己的声乐作品集，放演出、曲目、录音——既是作业也是真能用的东西。'},
   ]},
+  ...(typeof StudyRoadmap==='undefined'?{}:StudyRoadmap.syllabi),
 };
 
 // 「电脑」页按 UCC CK401 的科目分区
@@ -1219,10 +1220,10 @@ const STAGES={
 };
 const YEARS=[
  {y:0,n:'先做 · 不属于 UCC',t:'你五年计划里原本那部分，优先级最高'},
- {y:1,n:'一年级 · 打基础',   t:'全是核心课。Python 和网页——地基'},
- {y:2,n:'二年级 · 真本事',   t:'Java 和算法。这一年决定你是不是「会编程」'},
- {y:3,n:'三年级 · 工程师',   t:'规范做项目、协作、上线、实习。最像真工作的一年'},
- {y:4,n:'四年级 · 独立作品', t:'核心只有毕业项目，其余全是选修，按兴趣挑'},
+ {y:1,n:'一年级 · 打基础',   t:'完成 CS50P 和 CS50 SQL，熟悉 Python 和数据库查询。'},
+ {y:2,n:'二年级 · 计算机基础',t:'选学 CS50x 第 1–5 周，用 C 理解算法、内存和数据结构。'},
+ {y:3,n:'三年级 · 网站开发', t:'学习 CS50 Web，独立完成一个有前端和数据库的网站。'},
+ {y:4,n:'四年级 · 独立作品', t:'用 TypeScript、React、FastAPI 和 Docker 做一个完整项目。'},
  {y:5,n:'课外 · UCC 没有的', t:'学校课表上没有、但真干活时天天用的东西。捡到就往这儿放，不必成体系'},
 ];
 const AREAS = {
@@ -1243,6 +1244,7 @@ const AREAS = {
   {k:'dbadv',   y:2, n:'信息存储与管理 I / II',c:'CS2208/2209 · 5+5', d:'数据库进阶：索引、事务、查询怎么被优化'},
   {k:'cloud',   y:2, n:'云基础设施与服务',    c:'CS3204 · 5',   d:'AWS 这类云平台。课号是 3 打头，但排在二年级。网课公司的服务器就跑在这上面'},
 
+  {k:'webapp',  y:3, n:'Web 应用开发',       c:'自学',          d:'通过 CS50 Web 练习用 Django、SQL 和 JavaScript 开发网站。'},
   {k:'eng',     y:3, n:'软件工程 · git',      c:'CS3500 · 5',   d:'怎么规范地做项目、版本管理、GitHub、和人协作。⚠ 自学只补得上工具那一半，设计与测试那一半缺'},
   {k:'team',    y:3, n:'团队软件项目',        c:'CS3305 · 10',  d:'⚠ 自学补不上：需要真的几个人一起做。10 学分，分量重。替代办法：给开源项目提 PR，或拉上人一起做家里公司的一个小系统'},
   {k:'ml',      y:3, n:'机器学习实操',        c:'CS3515 · 5',   d:'不是讲原理，是真的训练出一个能用的模型'},
@@ -2076,10 +2078,12 @@ const CS_BLOCKS_DEF=[
  {d:5,t:'15:00–17:00',k:'side'},
 ];
 const CS_DAYS=['周一','周二','周三','周四','周五','周六','周日'];
+const PLANNED_COURSES=typeof StudyRoadmap==='undefined'?{}:StudyRoadmap.planned;
 const AUTO_COURSES={
  'y1-cs50t':{title:'CS50T · 哈佛《理解技术》',url:'https://cs50.harvard.edu/technology/',note:'副线第一门：10/5–10/25，每周 8 小时，一周两讲',status:'doing',area:'sys'},
  'y1-cs50sql':{title:'CS50 SQL · 哈佛《数据库与 SQL 入门》',url:'https://cs50.harvard.edu/sql/',note:'副线：每周 2 小时，按实际进度完成讲座和作业',status:'want',area:'db'},
  'y1-fcc-js':{title:'freeCodeCamp · JavaScript',url:'https://www.freecodecamp.org/learn/',note:'先做完 HTML/CSS 再开，寒假以后',status:'want',area:'web'},
+ ...PLANNED_COURSES,
 };
 function ensureAutoCourses(){
   const done=Object.assign({},(mem.hist.autoadd||{}).ids||{});
@@ -2181,7 +2185,11 @@ function renderCsRoadmap(){
     const done=sylDone(id), next=syl.weeks.findIndex((_,i)=>!done[i]);
     return {done:syl.weeks.filter((_,i)=>done[i]).length,total:syl.weeks.length,next:next<0?null:syl.weeks[next].t};
   };
-  return StudyRoadmap.render({python:read('y1-cs50p'),sql:read('y1-cs50sql')});
+  const hours=(Number(mem.hist.csweek?.target)||360)/60;
+  return StudyRoadmap.render({
+    python:read('y1-cs50p'),sql:read('y1-cs50sql'),hours:Number(hours.toFixed(1)),
+    ...Object.fromEntries(Object.keys(PLANNED_COURSES).map(id=>[id,read(id)]))
+  });
 }
 function renderCsPlan(){
   const bl=csBlocks(), date=localDate(new Date()), today=(new Date().getDay()+6)%7;
@@ -2201,8 +2209,8 @@ function renderCsPlan(){
       <button class="x" data-csp="del:${j}" title="删掉这一段">×</button></div>`).join('')}
     <div class="actions" style="justify-content:flex-start;gap:8px;margin-top:8px"><button class="btn ghost" data-csp="add">加一段</button><button class="btn ghost" data-csp="reset">恢复默认</button><button class="btn" data-csp="edit">改好了</button></div></div>`:'';
   return `<div class="sec csplan"><h3>自学课表 <small>每周 ${h(sum.main+sum.side)} 小时 · Python 主线 ${h(sum.main)} 小时 · SQL 副线 ${h(sum.side)} 小时</small></h3>
-    <p class="lead" style="margin:0 0 10px">先试两周：周一、周三各 2 小时 Python，周六 2 小时 SQL。每段都包含看课、跟敲、练习和休息，不是连续看两小时视频。其余四天留给学校、休息和生活。学校有事就跳过一段，下一周不加倍补；一讲没做完，接着做。本周从剩余时段开始，不补已经过去的周一。</p>
-    <p class="lead" style="margin:0 0 10px"><b>最近两周：</b>Python 先推进当前讲，文件读写暂留两周；SQL 先做当前讲的作业，完成后再学表与表的关系。两周后按实际耗时调整。正则、面向对象和期末项目依次来，先不加网页等新课。</p>
+    <p class="lead" style="margin:0 0 10px"><a data-open-roadmap href="?view=computer&amp;tab=courses#study-route">查看四年计划 →</a>　Python 和 SQL → CS50x → CS50 Web → TypeScript、React、FastAPI、Docker</p>
+    <p class="lead" style="margin:0 0 10px">本周继续 Python 和 SQL。每段时间包括看课、跟敲、练习和休息。有事就跳过，下次接着学。</p>
     <div class="cspgrid">${grid}</div>
     <div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn ghost" data-csp="steady" ${csPlanApplying?'disabled':''}>${csPlanApplying?'正在更新安排…':'应用每周 6 小时安排'}</button><span class="hint">同步调整课表中的自学格和每周目标</span></div>
     ${csPlanEdit?edit:'<div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn ghost" data-csp="edit">改时间</button></div>'}
@@ -2325,6 +2333,7 @@ function csPick(){
   const out=[];
   for(const [id,c] of bySubj('courses','computer')){
     const syl=SYLLABI[id]; if(!syl) continue;
+    if(PLANNED_COURSES[id]&&c.status==='want') continue;
     const d=sylDone(id);
     const i=syl.weeks.findIndex((_,k)=>!d[k]);
     out.push({id,c,syl,i,
@@ -2634,9 +2643,10 @@ function renderSyl(id,syl){
         </div>
         ${w.fast&&w.fastx&&w.fastx!=='—'?`<div class="f fast"><b>可选应用练习 · 学完本讲作业再考虑</b><p>${esc(w.fastx)}</p></div>`:''}
         ${w.goal?`<div class="f"><b>这周要会什么</b><p>${esc(w.goal)}</p></div>`:''}
+        ${w.url&&PLANNED_COURSES[id]?`<div class="f"><a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">打开官方学习材料 ↗</a></div>`:''}
         ${w.watch?`<div class="f"><b>看什么</b><p>${esc(w.watch)}</p></div>`:''}
         ${(w.learn||[]).length?`<div class="f"><b>具体知识点</b><ul>${w.learn.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-        ${w.pset?`<div class="f"><b>作业</b><p>${esc(w.pset)}</p></div>`:''}
+        ${w.pset?`<div class="f"><b>${PLANNED_COURSES[id]?"自学练习":"作业"}</b><p>${esc(w.pset)}</p></div>`:''}
         ${w.tip?`<div class="f"><b>提示</b><p>${esc(w.tip)}</p></div>`:''}
         ${w.pass?`<div class="f pass"><b>什么算过</b><p>${esc(w.pass)}</p></div>`:''}
         <div class="f mine"><b>我的笔记</b>
@@ -3114,6 +3124,13 @@ document.addEventListener('click',async e=>{
     const sp=document.getElementById('wkns-'+k.replace(':','-'));
     if(sp){sp.textContent=chg?'已保存':'没有改动';setTimeout(()=>{if(sp.isConnected)sp.textContent=''},1800);}
     return;}
+  const plan=e.target.closest('[data-plan-syllabus]');
+  if(plan){
+    if(openWk) wknCommit(openWk);
+    openOp=plan.dataset.planSyllabus;openWk=null;render();
+    const button=document.querySelector('.sylbtn[data-syl="'+openOp+'"]');
+    button?.scrollIntoView({block:'center'});button?.focus({preventScroll:true});return;
+  }
   const sy=e.target.closest('[data-syl]'); if(sy){const id=sy.dataset.syl;
     if(openWk) wknCommit(openWk);
     openOp=openOp===id?null:id;openWk=null;render();return;}

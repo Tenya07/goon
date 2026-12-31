@@ -2,6 +2,58 @@
 const StudyRoadmap = (() => {
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const link = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+  // These are self-study resources. The existing course and syllabus records hold all progress.
+  const x = 'https://cs50.harvard.edu/x/';
+  const web = 'https://cs50.harvard.edu/web/';
+  const lesson = (t, en, url, goal, learn, pset) => ({t, en, url, goal, learn, pset});
+  const courses = {
+    'y2-cs50x': {
+      year:'第二年', area:'algo', title:'CS50x · 算法、内存与数据结构', url:x, unit:'讲',
+      note:'选学第 1–5 周。用 C 理解数组、搜索、内存和链表。',
+      sub:'选学 5 讲 · 从 C 语言到数据结构',
+      how:['按第 1–5 周顺序学习。遇到陌生的 C 语法先写一个小例子，再做练习。','这里记录个人选学进度。申请课程证书时，请核对完整课程要求。'],
+      weeks:[
+        lesson('第 1 周 · C 语言','C',x+'weeks/1/','把一个熟悉的 Python 小程序改写成 C。',['编译与运行','变量类型、条件和循环','函数与返回值'],'写一个输入分数、输出等级的函数，检查分数刚好落在边界的情况。'),
+        lesson('第 2 周 · 数组','Arrays',x+'weeks/2/','说明数组怎样保存一串成绩，为什么不能访问越界位置。',['数组与下标','字符串','命令行参数'],'用数组保存五局比赛的得分，输出平均分和最高分。'),
+        lesson('第 3 周 · 算法','Algorithms',x+'weeks/3/','判断什么时候值得先排序再搜索。',['线性查找与二分查找','排序与递归','时间复杂度'],'用同一份有序名单比较两种查找方式，记录找到目标和找不到时的比较次数。'),
+        lesson('第 4 周 · 内存','Memory',x+'weeks/4/','解释变量的值和地址有什么区别。',['指针与地址','字符串复制','内存分配与释放'],'画出两个指针与字符串的关系，复制字符串并验证修改副本不会改变原文。'),
+        lesson('第 5 周 · 数据结构','Data Structures',x+'weeks/5/','根据查找、插入和删除需求选择容器。',['栈与队列','链表与树','哈希表'],'用队列模拟排练候场，说明为什么要先到先出。')
+      ]
+    },
+    'y3-cs50web': {
+      year:'第三年', area:'webapp', title:'CS50 Web · 用 Python 和 JavaScript 开发网站', url:web, unit:'节',
+      note:'把 HTML、CSS、Git、Django、SQL 和 JavaScript 串成一个能用的网站。',
+      sub:'9 讲 + 期末项目 · Python 与 JavaScript Web 开发',
+      how:['先用已有的 HTML、CSS 和 JavaScript 练习查漏补缺。重点是把页面、服务器和数据库连起来。','每节都有自学练习。请按 <a href="https://cs50.harvard.edu/web/projects/" target="_blank" rel="noopener noreferrer">官方项目清单</a> 核对课程项目。'],
+      weeks:[
+        lesson('第 0 讲 · 网页与样式','HTML, CSS',web+'weeks/0/','做一张在手机上也能读的搜索页。',['HTML 表单','选择器与布局','响应式页面'],'用姓名输入框和搜索按钮做一个选手查询页。'),
+        lesson('第 1 讲 · 版本管理','Git',web+'weeks/1/','把修改拆成可回看的记录。',['提交与差异','分支与合并','协作流程'],'在练习分支加一项筛选条件，查看差异后合并。'),
+        lesson('第 2 讲 · Python 复习','Python',web+'weeks/2/','用函数和类组织页面需要的数据。',['列表和字典','类与方法','异常处理'],'把选手信息组织成对象，处理查无此人的情况。'),
+        lesson('第 3 讲 · Django','Django',web+'weeks/3/','跟踪从访问网址到显示页面的过程。',['路由与视图','模板','表单与会话'],'做出选手列表页和详情页，让两页互相跳转。'),
+        lesson('第 4 讲 · 数据库与迁移','SQL, Models, and Migrations',web+'weeks/4/','把表之间的关系写成 Django 模型。',['关系与外键','模型查询','数据库迁移'],'建立战队与选手模型，为选手添加位置字段并保留旧记录。'),
+        lesson('第 5 讲 · 浏览器交互','JavaScript',web+'weeks/5/','用脚本响应点击和输入。',['事件','DOM','异步请求与 JSON'],'输入关键词后刷新匹配结果，空结果要有提示。'),
+        lesson('第 6 讲 · 用户界面','User Interfaces',web+'weeks/6/','让页面根据数据和用户操作更新。',['界面状态','组件','单页交互'],'在列表和详情之间切换，返回后保留筛选条件。'),
+        lesson('第 7 讲 · 测试与持续集成','Testing, CI/CD',web+'weeks/7/','让测试在每次改动后自动运行。',['单元测试','网页测试','持续集成与交付'],'为查询功能写正常、空值和无匹配结果三组测试。'),
+        lesson('第 8 讲 · 扩展与安全','Scalability and Security',web+'weeks/8/','为用户增长和数据保护做准备。',['缓存与负载','权限管理','数据保护'],'给列表添加分页，并验证不同用户只能编辑自己的记录。'),
+        lesson('期末项目 · 独立网站','Capstone',web+'projects/final/capstone/','独立设计并完成一款 Web 应用。',['Django 模型','JavaScript 交互','移动端适配与说明文档'],'先核对官方项目要求，列出核心功能，完成后录制演示并写清运行方法。')
+      ]
+    },
+    'y4-fullstack': {
+      year:'第四年', area:'proj', title:'全栈实践 · TypeScript、React、FastAPI、Docker', unit:'项',
+      note:'用同一个小项目练习前端、后端和部署。可选比赛记录或声乐练习日志。',
+      sub:'4 项实践 · 完成一个能在另一台电脑上运行的作品',
+      how:['从几条模拟记录开始，逐步做出新增、筛选、保存和统计功能。每一步都能独立验证。'],
+      weeks:[
+        lesson('01 · TypeScript','数据类型','https://www.typescriptlang.org/docs/handbook/typescript-in-5-minutes.html','先把一条记录包含的信息写清楚。',['对象类型与接口','可选字段','联合类型与类型收窄'],'定义记录类型，用几条模拟数据测试，确认类型检查能发现错误的字段。'),
+        lesson('02 · React','前端界面','https://react.dev/learn','用可复用的组件搭建界面。',['组件与属性','状态与事件','表单与列表'],'用上一步的模拟记录做列表、新增表单和筛选器，检查手机端布局。'),
+        lesson('03 · FastAPI','Python 后端','https://fastapi.tiangolo.com/tutorial/','用接口连接 React 和 SQL 数据库。',['GET 与 POST','请求校验','数据库读写与接口测试'],'完成新增和查询接口，接上前端，重启服务后确认刚才的记录还能查到。'),
+        lesson('04 · Docker','打包与运行','https://docs.docker.com/get-started/','让项目离开开发环境也能运行。',['镜像与容器','Dockerfile','Compose 与数据卷'],'写好启动说明，用 Compose 启动前后端，验证重建容器后已保存的记录仍在。')
+      ]
+    }
+  };
+  const syllabi = Object.fromEntries(Object.entries(courses).map(([id,c])=>[id,{...c,name:c.title}]));
+  const planned = Object.fromEntries(Object.entries(courses).map(([id,{title,url,note,area}])=>[id,{title,url:url||'',note,area,status:'want'}]));
+
   const directions = [
     {title:'数据分析', question:'一堆记录里，能看出什么？',
       before:'Python 函数、文件读写 + SQL 查询、分组、关联；补均值、中位数和图表读法。',
@@ -38,40 +90,40 @@ const StudyRoadmap = (() => {
     if (!course || !course.total) return '还没有课程进度记录';
     return `讲次作业 ${Number(course.done)}/${Number(course.total)}` + (course.next ? ` · 下一步：${esc(course.next)}` : ' · 讲次作业已勾完，检查课程期末项目要求');
   }
+  function yearPanel(id, progress) {
+    const c = courses[id];
+    const resources = c.url ? link(c.url, '官方课程 ↗') : '';
+    return `<details class="study-route-step">
+      <summary>${esc(c.year)} · ${esc(c.title)}<span class="study-route-count">${progress ? progress.done+'/'+progress.total+' 已完成' : esc(c.sub)}</span></summary>
+      <div class="study-route-body">
+        <p>${esc(c.note)}</p>
+        <p class="study-route-sequence">${c.weeks.map(w=>link(w.url,w.t.replace(/^[^·]+ · /,''))).join(' <span>→</span> ')}</p>
+        <p class="study-route-links">
+          ${progress ? `<button class="btn ghost" data-plan-syllabus="${id}" aria-label="打开${esc(c.year)}课程大纲">打开课程大纲</button>` : ''}
+          ${resources}
+        </p>
+      </div>
+    </details>`;
+  }
   function render(progress = {}) {
     return `<section class="study-route" aria-labelledby="study-route-title" id="study-route">
-      <header class="study-route-head"><div><p class="study-route-kicker">你的长期自学路线</p><h3 id="study-route-title">都想学，就按顺序探索</h3></div><span class="study-route-budget">每周 6 小时</span></header>
-      <p class="study-route-intro">当前只推进 Python 和 SQL。后面的方向都有位置，但先不排进本周课表；完成一个阶段的小作品，再进入下一段。</p>
-      <div class="study-route-now"><strong>现在：继续手上的两门课</strong><p>周一、周三 19:00–21:00：Python；周六 15:00–17:00：SQL（莫斯科时间）。学校有事可以跳过，下周不加倍补。</p><div class="study-route-progress"><p><b>CS50P</b> ${progressLine(progress.python)}</p><p><b>CS50 SQL</b> ${progressLine(progress.sql)}</p></div></div>
-      <details class="study-route-step" open><summary>第一段 · 完成 Python + SQL</summary><div class="study-route-body">
-        <p><b>学什么：</b>Python 按当前进度继续文件读写、正则、面向对象、Et Cetera，再做期末项目；SQL 按现有进度完成剩余章节、作业和期末项目。</p>
-        <p><b>做什么：</b>用模拟课酬或学习记录，练习“读 CSV、检查数据、写入 SQLite、查询统计”，给关键函数写测试。可作为课程项目的候选，是否合格分别以两门课的官方要求为准。</p>
-        <p><b>进入下一段前：</b>不用照抄也能从文件取数据、查询数据库、处理一种错误、解释一段测试为什么能发现问题。只看完视频还不算完成。</p>
-        <p class="study-route-links">${link('https://cs50.harvard.edu/python/','CS50P 官方大纲')} ${link('https://cs50.harvard.edu/sql/','CS50 SQL 官方大纲')}</p>
+      <header class="study-route-head"><div><p class="study-route-kicker">计算机自学</p><h3 id="study-route-title">四年计划</h3></div><span class="study-route-budget">每周 ${esc(progress.hours ?? 6)} 小时</span></header>
+      <p class="study-route-intro">按自己的进度往下学。展开每一年，点主题看官方材料，打开大纲记录练习和笔记。</p>
+      <div class="study-route-now"><strong>Python 和 SQL 进度</strong><div class="study-route-progress"><p><b>CS50P</b> ${progressLine(progress.python)}</p><p><b>CS50 SQL</b> ${progressLine(progress.sql)}</p></div>
+        <p>后续三门课先放在「想学」里，开课时再切到「在学」。</p></div>
+      <details class="study-route-step" open><summary>第一年 · CS50P 和 CS50 SQL</summary><div class="study-route-body">
+        <p>完成两门课的剩余讲次、作业和期末项目。用学习记录做一次综合练习，从 CSV 读取数据，检查后写入 SQLite，再按课程统计练习时间。</p>
+        <p>试着独立处理一次错误输入，写个测试验证结果。课程项目要求以各自的官方说明为准。</p>
+        <p class="study-route-links">${link('https://cs50.harvard.edu/python/','CS50P 官方大纲 ↗')} ${link('https://cs50.harvard.edu/sql/','CS50 SQL 官方大纲 ↗')}</p>
       </div></details>
-      <details class="study-route-step"><summary>第二段 · 做出一个自己能改的小网站</summary><div class="study-route-body">
-        <p><b>顺序：</b>沿用已有 HTML / CSS、JavaScript 资源；已经会的内容用练习检查，不从头重复刷两套课程。再连接 Python 后端与数据库。</p>
-        <p><b>时间怎么换：</b>Python 结课后，原来的 4 小时换成网页主线；SQL 未完成就保留周六 2 小时。两门都完成后，周六用于 Git、测试、修改同一个作品。</p>
-        <p><b>完成标志：</b>独立做一个课程或曲目清单，能新增、搜索、保存；能追踪“点击按钮、发请求、服务器查询、页面显示”的全过程，并改好一个真实问题。</p>
-        <p class="study-route-links">${link('https://developer.mozilla.org/en-US/docs/Learn_web_development','MDN 官方教材')} ${link('https://cs50.harvard.edu/x/','CS50x 网页与 Flask 章节')}</p>
-      </div></details>
-      <details class="study-route-step"><summary>第三段 · 补各方向共用的基础</summary><div class="study-route-body">
-        <p><b>主线 4 小时：</b>先补 CS50x 的 C、数组、算法、内存、数据结构（Weeks 1–5），配相应练习；Python 和 SQL 已掌握的部分通过练习核验，不机械重学。之后按项目需要补操作系统与网络。</p>
-        <p><b>副线 2 小时：</b>离散数学从逻辑、集合、计数、图、概率逐步补；AI 分支前再补向量、矩阵和必要的微积分。缺什么先补什么，不要求现在把所有数学课学完。</p>
-        <p><b>完成标志：</b>能用栈、队列或树解决一个小问题，能比较两种算法的开销；能说明一次网络请求、进程与文件的基本关系。Java 留到需要它的分支前单独补。</p>
-        <p class="study-route-links">${link('https://cs50.harvard.edu/x/','CS50x 官方课程')} ${link('https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/','MIT 离散数学')}</p>
-      </div></details>
-      <details class="study-route-step"><summary>第四段 · 六个方向逐个体验</summary><div class="study-route-body">
-        <p>建议顺序：数据分析、手机应用与移动网络、AI、密码学、编译原理、物联网。顺序可以按兴趣调整，先修基础不跳过。</p>
-        <p>每次只开一个方向。先给它约 6–12 小时做体验项目，这是预算，不是学完一门大学课的承诺；缺基础就把这一轮用来补基础，作品未完成就继续或暂存。</p>
+      ${Object.keys(courses).map(id=>yearPanel(id,progress[id])).join('')}
+      <details class="study-route-step"><summary>选修 · 六个探索方向</summary><div class="study-route-body">
+        <p>每次挑一个感兴趣的小项目，先用 6–12 小时体验。做完后记下哪里有趣、哪里卡住，再决定要不要继续。</p>
+        <p class="study-route-links">${link('https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/','补充基础 · 离散数学')} ${link('https://developer.mozilla.org/en-US/docs/Learn_web_development','MDN 网页开发教材')}</p>
         <div class="study-route-directions">${directions.map((d,i)=>`<details><summary>${i+1}. ${esc(d.title)}<span>${esc(d.question)}</span></summary><div><p><b>开始前：</b>${esc(d.before)}</p><p><b>先做一件事：</b>${esc(d.task)}</p><p><b>喜欢再深入：</b>${esc(d.deep)}</p>${link(d.url,d.label)}</div></details>`).join('')}</div>
       </div></details>
-      <details class="study-route-step"><summary>第五段 · 选一个深入，其他继续保留</summary><div class="study-route-body">
-        <p>体验后记录三件事：哪里有趣、哪里卡住、愿不愿意继续花时间。先选一个方向完成系统课程和更完整的项目，再轮到下一个；不要求放弃其他兴趣。</p>
-        <p>继续按每周 4 小时深入 + 2 小时补基础、复习或完善作品。每两周检查实际精力和耗时，考试周减量，不用追旧日期。</p>
-      </div></details>
-      <footer class="study-route-foot">这是为你安排的自学路线，不是 UCC 的完整培养方案，也不兑换大学学分。六个方向沿用学习本的归类；其他选修以后按兴趣补充。UCC 四年级的 2025/26 方案为项目 15 + 选修 45 学分，旧说明中的“30”有误。${link('https://ucc-ie-public.courseleaf.com/programmes/bscs/bscs.pdf','核对官方方案')}</footer>
+      <footer class="study-route-foot">这是个人自学计划，按学习本的年级分区整理，不兑换大学学分。${link('https://ucc-ie-public.courseleaf.com/programmes/bscs/bscs.pdf','查看 UCC 原课程方案 ↗')}</footer>
     </section>`;
   }
-  return {render};
+  return {render, syllabi, planned};
 })();
