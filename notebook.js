@@ -468,7 +468,7 @@ const Notebook = (() => {
     };
     queue=queue.then(write,write);return queue;
   }
-  function select(key,source='mine') {save();state.selected=key;state.mode='notes';state.noteSource=source==='official'?'official':'mine';state.editing=false;persistView();render();}
+  function select(key,source='mine') {loadDrafts();save();state.selected=key;state.mode='notes';state.noteSource=source==='official'?'official':'mine';state.editing=false;persistView();render();}
   function setMode(mode){if(state.mode==='courses'&&openWk)wknCommit(openWk);save();state.mode=mode;persistView();render();}
   function focusEditor(){const el=document.getElementById('nb-editor');if(el)el.focus({preventScroll:true});}
   function toggleSql(button, expanded) {

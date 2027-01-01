@@ -1,0 +1,40 @@
+/* Practice pages keep the score and its annotations on white paper. */
+:root{
+ color-scheme:dark;--paper:#1f1f1f;--ink:#e1e1e1;--teal:#79c5ff;
+ --muted:#b2b2b2;--line:#414141;--light:#253c50;--serif:"Segoe UI",system-ui,sans-serif;
+ --button:#0e639c;--control:#313131
+}
+.mast{border-color:var(--line);padding-block:18px}
+.mast h1{font-weight:600;font-size:clamp(24px,3vw,42px);letter-spacing:-.02em}
+.subtitle{font-family:var(--serif);font-size:clamp(15px,1.25vw,19px)}
+a{text-decoration-color:#5187ad}
+.tabs{background:#181818}
+.tabs button{font-size:15px;padding:12px 6px;border-right:1px solid #303030}
+.tabs button[aria-pressed=true]{color:#f0f0f0;background:#252526;box-shadow:inset 0 2px #3794ff}
+.tabs button span{font-family:Consolas,monospace;font-style:normal}
+.listen h2{font-size:clamp(21px,2vw,30px);font-weight:600;line-height:1.25}
+.pdf,#entry,#highlight,.phraseBar button,.phraseBar select,#variants button,#register,#splitJump,#fragment,#fragment option,#pace option{
+ color:var(--ink);background:var(--control);border-color:#484848;border-radius:3px
+}
+#entry:hover,#highlight:hover,#next:hover,#choices button:hover,.pdf:hover{background:#38444d;color:#fff}
+#highlight[aria-pressed=true]{background:#1c3e32;color:#82d8ad;border-color:#3d836d}
+#next,#next:enabled:hover,#variants button:hover,#variants button[aria-current=true],#cycle[aria-pressed=true]{background:var(--button);color:#fff}
+#soundModes{background:#181818;border:1px solid #393939;border-radius:4px}
+#soundModes button{color:var(--muted);border-radius:3px}
+#soundModes [aria-pressed=true]{color:#fff;background:#254662;box-shadow:none}
+#play,#soloCard{background:linear-gradient(128deg,#122f4c,#183b56 55%,#223141);color:#e4f1ff;border-radius:5px}
+#play .staff{color:#79c5ff}
+#play .play-icon,#soloToggle{color:#12466c;background:#cdeaff}
+#soloToggle:hover{background:#fff}
+.cue p{font:17px/1.55 var(--serif)}
+.paper,.practising .paper{background:#191919;box-shadow:none;scrollbar-color:#595959 #252525}
+.sheet{color-scheme:light;background:#fff}
+#loading{color:#444}
+@media(max-width:800px){
+ .mast{padding-block:14px}.mast h1{font-size:clamp(18px,5vw,30px)}
+ .tabs button{font-size:13px;padding:10px 4px}
+ .listen h2{font-size:21px}
+}
+.soloTools{color:var(--muted)}
+#soloError{color:#ff9888}
+#solo input[type=range],.soloTools input{accent-color:#75beff}
